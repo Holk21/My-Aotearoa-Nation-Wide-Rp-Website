@@ -9,7 +9,14 @@
   var ready = sb.auth.getSession().then(function (r) {
     sess = r.data.session;
     if (!sess) return;
-    return sb.from("staff").select("user_id").eq("user_id", sess.user.id).maybeSingle().then(function (x) { staff = !!x.data; });
+    // Right after a Discord login, ask the server to check the Discord staff roles.
+    var sync = Promise.resolve();
+    if (sess.provider_token) {
+      sync = sb.functions.invoke("discord-staff-sync", { body: { providerToken: sess.provider_token } }).catch(function () {});
+    }
+    return sync.then(function () {
+      return sb.from("staff").select("user_id").eq("user_id", sess.user.id).maybeSingle().then(function (x) { staff = !!x.data; });
+    });
   });
   function chk(r) { if (r.error) throw r.error; }
   function snap(path, row) { return { id: path.split("/").pop(), exists: !!row, data: function () { return row ? row.data : undefined; } }; }
@@ -85,7 +92,7 @@
         if (sess) { sb.auth.signOut().then(function () { location.reload(); }); return; }
         var m = document.createElement("div");
         m.style.cssText = "position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px";
-        m.innerHTML = '<div class="card" style="max-width:380px;width:100%"><h3>Login / Sign up</h3><p>Players: log in to submit applications and appeals online. Staff: log in to open the Staff Panel.</p><input id="lgE" type="email" placeholder="Email" autocomplete="email"><input id="lgP" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"><button class="btn" id="lgI">Log in</button><button class="btn o" id="lgS">Create account</button><button class="btn o" id="lgX">Close</button><p id="lgM" class="ok"></p></div>';
+        m.innerHTML = '<div class="card" style="max-width:380px;width:100%"><h3>Login / Sign up</h3><p>Players: log in to submit applications and appeals online. Staff: log in to open the Staff Panel.</p><input id="lgE" type="email" placeholder="Email" autocomplete="email"><input id="lgP" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"><button class="btn" id="lgI">Log in</button><button class="btn" id="lgD">\uD83C\uDFAE Login with Discord</button><button class="btn o" id="lgS">Create account</button><button class="btn o" id="lgX">Close</button><p id="lgM" class="ok"></p></div>';
         document.body.appendChild(m);
         var $$ = function (i) { return m.querySelector(i); }, msg = $$("#lgM");
         function done(r, signup) {
@@ -94,6 +101,9 @@
           else msg.textContent = signup ? "Account created. Check your email to confirm, then log in." : "Done.";
         }
         $$("#lgI").onclick = function () { sb.auth.signInWithPassword({ email: $$("#lgE").value.trim(), password: $$("#lgP").value }).then(function (r) { done(r, false); }); };
+        $$("#lgD").onclick = function () {
+          sb.auth.signInWithOAuth({ provider: "discord", options: { scopes: "identify guilds.members.read", redirectTo: location.origin + location.pathname } }).then(function (r) { if (r.error) msg.textContent = r.error.message; });
+        };
         $$("#lgS").onclick = function () { sb.auth.signUp({ email: $$("#lgE").value.trim(), password: $$("#lgP").value }).then(function (r) { done(r, true); }); };
         $$("#lgX").onclick = function () { m.remove(); };
       };
