@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<title>Aotearoa Nation Wide RP 3.0</title>
+<style>
+:root{--bg:#0b0f0d;--card:#141b18;--line:#24302b;--tx:#e8f0ec;--mu:#92a69d;--ac:#2fd18b;--ac2:#0e3d2a;--wa:#f2b84b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f0d}}
+:root[data-theme="light"]{--bg:#f3f7f5;--card:#fff;--line:#d5e0db;--tx:#10201a;--mu:#587066;--ac:#0f9a62;--ac2:#d8f3e6;--wa:#a86d00;color-scheme:light}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f7f5;--card:#fff;--line:#d5e0db;--tx:#10201a;--mu:#587066;--ac:#0f9a62;--ac2:#d8f3e6;--wa:#a86d00;color-scheme:light}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.logo{font-weight:800;letter-spacing:.3px}.logo b{color:var(--ac)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;max-width:980px;margin:auto;scrollbar-width:none}
+nav a{white-space:nowrap;padding:7px 14px;border-radius:99px;color:var(--mu);text-decoration:none;font-size:14px;border:1px solid var(--line)}
+nav a.on{background:var(--ac);color:#04140d;border-color:var(--ac);font-weight:700}
+main{max-width:980px;margin:auto;padding:20px 16px 60px}
+.hero{padding:34px 20px;border-radius:18px;background:linear-gradient(135deg,var(--ac2),var(--card));border:1px solid var(--line);text-align:center}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,7vw,44px);line-height:1.1}
+.hero p{color:var(--mu);margin:0 auto 18px;max-width:520px}
+.btn{display:inline-block;padding:11px 20px;border-radius:10px;background:var(--ac);color:#04140d;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:15px;margin:4px}
+.btn.o{background:none;color:var(--tx);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 4px;font-size:17px}.card p{margin:0;color:var(--mu);font-size:14px}
+h2{margin:6px 0 14px;font-size:24px}
+.stat{font-size:26px;font-weight:800;color:var(--ac)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:12px 14px}
+summary{cursor:pointer;font-weight:600}
+details p,details ul{color:var(--mu);margin:8px 0 0;font-size:15px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--ac2);color:var(--ac);font-weight:700}
+.tag.w{color:var(--wa)}
+.row{display:flex;gap:12px;align-items:center}
+.av{width:42px;height:42px;border-radius:50%;background:var(--ac2);color:var(--ac);display:grid;place-items:center;font-weight:800;flex:none}
+.ok{color:var(--ac);font-weight:600}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:24px 16px}
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 15% 10%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 45%),radial-gradient(circle at 85% 90%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 50%);background-size:160% 160%;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{background-position:0 0,100% 100%}to{background-position:100% 60%,0 0}}
+.pt{position:absolute;bottom:-12px;border-radius:50%;background:var(--ac);opacity:.35;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh) translateX(40px);opacity:0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 28px color-mix(in srgb,var(--ac) 35%,transparent)}}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes grid{to{background-position:0 44px,44px 0}}
+@keyframes aur{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes wave{to{background-position:280px 0}}
+@keyframes sun{to{background-position:0 100%}}
+@keyframes scan{to{transform:translateY(8px)}}
+.hero{animation:glow 4s ease-in-out infinite}
+.hero h1{background:linear-gradient(90deg,var(--tx),var(--ac),var(--tx));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+main>*{animation:fin .45s both}
+.card{transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-3px);border-color:var(--ac)}
+.btn{transition:transform .15s,filter .15s}.btn:hover{transform:scale(1.04);filter:brightness(1.1)}
+:root[data-skin="neon"]{--bg:#0a0614;--card:#130c24;--line:#3a1d6b;--tx:#f3e9ff;--mu:#a58cd0;--ac:#ff2bd6;--ac2:#2a0f4a;--wa:#00e5ff;color-scheme:dark}
+:root[data-skin="sunset"]{--bg:#140a0a;--card:#221212;--line:#4a2420;--tx:#fff1e6;--mu:#c99a86;--ac:#ff8a3d;--ac2:#3d1d10;--wa:#ffd166;color-scheme:dark}
+:root[data-skin="ocean"]{--bg:#05121c;--card:#0a1f2e;--line:#153a52;--tx:#e6f6ff;--mu:#7fa9c0;--ac:#29b6f6;--ac2:#0a3350;--wa:#ffd166;color-scheme:dark}
+:root[data-skin="gold"]{--bg:#0e0c07;--card:#1a160c;--line:#3d3314;--tx:#fff6dc;--mu:#b5a678;--ac:#ffc933;--ac2:#3a2f0a;--wa:#ff9f43;color-scheme:dark}
+:root[data-skin="crimson"]{--bg:#0d0808;--card:#1a0f0f;--line:#401c1c;--tx:#f7eaea;--mu:#b58c8c;--ac:#ff3b3b;--ac2:#3d1010;--wa:#ffb74d;color-scheme:dark}
+:root[data-skin="aurora"]{--bg:#060d14;--card:#0c1a26;--line:#1c3a4d;--tx:#e8fbff;--mu:#84b5c4;--ac:#5dffb0;--ac2:#0d3a3a;--wa:#c792ff;color-scheme:dark}
+:root[data-skin="matrix"]{--bg:#000;--card:#03100a;--line:#0b3d1c;--tx:#b8ffcb;--mu:#4fae6b;--ac:#00ff41;--ac2:#032a12;--wa:#d4ff00;color-scheme:dark}
+:root[data-skin="daylight"]{--bg:#f3f7f5;--card:#fff;--line:#d5e0db;--tx:#10201a;--mu:#587066;--ac:#0f9a62;--ac2:#d8f3e6;--wa:#a86d00;color-scheme:light}
+:root[data-skin="neon"] #bg{background-image:linear-gradient(color-mix(in srgb,var(--ac) 18%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ac) 18%,transparent) 1px,transparent 1px);background-size:44px 44px;animation:grid 3s linear infinite}
+:root[data-skin="aurora"] #bg{background:linear-gradient(120deg,#0a3b3b,#1b0f4a,#0b4a2e,#0a2a4a);background-size:400% 400%;opacity:.6;animation:aur 14s ease infinite}
+:root[data-skin="ocean"] #bg{background:repeating-linear-gradient(100deg,color-mix(in srgb,var(--ac) 14%,transparent) 0 60px,transparent 60px 140px);background-size:280px 100%;animation:wave 8s linear infinite}
+:root[data-skin="sunset"] #bg{background:linear-gradient(180deg,#2b1020,#7a2e1d 60%,#ff8a3d);background-size:100% 300%;opacity:.35;animation:sun 12s ease-in-out infinite alternate}
+:root[data-skin="matrix"] #bg::after{content:"";position:absolute;inset:-8px 0;background:repeating-linear-gradient(0deg,rgba(0,255,65,.07) 0 2px,transparent 2px 4px);animation:scan .4s linear infinite}
+:root[data-skin="gold"] .btn:not(.o){background:linear-gradient(110deg,#ffc933 30%,#fff3b0 50%,#ffc933 70%);background-size:250% 100%;animation:shine 3s linear infinite}
+:root[data-skin="crimson"] .logo b{animation:glow 1.6s ease-in-out infinite}
+#tp{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:none;width:min(320px,calc(100vw - 24px))}#tp.on{display:block}
+#tp .sw{display:inline-flex;align-items:center;gap:6px;margin:3px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--tx);cursor:pointer;font-size:13px}#tp .sw.on{border-color:var(--ac);color:var(--ac)}#tp i{width:12px;height:12px;border-radius:50%;display:inline-block}
+#lb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.88);display:none;place-items:center;padding:16px;color:#fff}#lb.on{display:grid}#lb img{max-width:100%;max-height:78vh;border-radius:12px}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.gg img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;cursor:pointer;display:block}
+html[data-anim="off"] *,html[data-anim="off"] *::before,html[data-anim="off"] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-skin="christmas"]{--bg:#07140d;--card:#0f2218;--line:#1f4a31;--tx:#f6fff8;--mu:#9cc4aa;--ac:#ff4a4a;--ac2:#1d3a28;--wa:#ffd54a;color-scheme:dark}
+:root[data-skin="halloween"]{--bg:#0d0710;--card:#1a0f22;--line:#4a2a1a;--tx:#ffeede;--mu:#c6a58a;--ac:#ff7a00;--ac2:#3a1a05;--wa:#b36bff;color-scheme:dark}
+:root[data-skin="newyear"]{--bg:#05060f;--card:#0e1022;--line:#2a2f5a;--tx:#fff;--mu:#9aa0d0;--ac:#ffd700;--ac2:#231f08;--wa:#ff4fa3;color-scheme:dark}
+:root[data-skin="valentine"]{--bg:#17060d;--card:#2a0c18;--line:#5a1d36;--tx:#ffe8f0;--mu:#d49ab0;--ac:#ff4d88;--ac2:#4a1228;--wa:#ffb3d1;color-scheme:dark}
+:root[data-skin="easter"]{--bg:#fdf6ff;--card:#fff;--line:#e6d3f0;--tx:#3a2a4a;--mu:#8a6fa0;--ac:#a65ee0;--ac2:#f1e1fb;--wa:#d97706;color-scheme:light}
+:root[data-skin="matariki"]{--bg:#070a1c;--card:#0d1233;--line:#26307a;--tx:#eef0ff;--mu:#8f9be0;--ac:#ffd86b;--ac2:#1a2160;--wa:#7de3ff;color-scheme:dark}
+:root[data-skin="summer"]{--bg:#fff9e6;--card:#fff;--line:#f3dfa8;--tx:#3a2f10;--mu:#8a7440;--ac:#00a8c6;--ac2:#d6f4fa;--wa:#e07a00;color-scheme:light}
+:root[data-skin="fireworks"]{--bg:#05040d;--card:#0f0c22;--line:#3a2a66;--tx:#fff;--mu:#a99bd6;--ac:#ff5e3a;--ac2:#3a1408;--wa:#3affd0;color-scheme:dark}
+@keyframes xm{0%{border-bottom-color:#ff4a4a}33%{border-bottom-color:#3dff7a}66%{border-bottom-color:#ffd54a}}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.02)}30%{transform:scale(1)}45%{transform:scale(1.015)}}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+@keyframes burst{0%{transform:scale(.7);opacity:0}30%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+@keyframes fall{from{top:-8%;bottom:auto}to{top:108%;bottom:auto}}
+:root[data-skin="christmas"] header{border-bottom:3px dotted #ff4a4a;animation:xm 1.5s steps(1) infinite}
+:root[data-skin="christmas"] #bg{background:linear-gradient(180deg,#07140d,#0d2f1c)}
+:root[data-skin="halloween"] #bg{background:radial-gradient(circle at 50% 110%,rgba(255,122,0,.45),transparent 55%),radial-gradient(circle at 10% 0,rgba(179,107,255,.25),transparent 40%);animation:flick 3.5s ease-in-out infinite}
+:root[data-skin="newyear"] .btn:not(.o){background:linear-gradient(110deg,#ffd700 30%,#fff7b0 50%,#ffd700 70%);background-size:250% 100%;animation:shine 3s linear infinite}
+:root[data-skin="valentine"] .hero{animation:beat 1.3s ease-in-out infinite}
+:root[data-skin="easter"] #bg{background:linear-gradient(135deg,#ffe3f1,#e3f5ff,#f3ffe3,#fff4d6);background-size:400% 400%;opacity:.75;animation:aur 16s ease infinite}
+:root[data-skin="matariki"] #bg{background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 60%,#fff,transparent),radial-gradient(2px 2px at 40% 80%,#ffd86b,transparent),radial-gradient(1px 1px at 85% 15%,#fff,transparent),radial-gradient(2px 2px at 10% 70%,#7de3ff,transparent),linear-gradient(#070a1c,#121a58);animation:tw 2.5s ease-in-out infinite alternate}
+:root[data-skin="summer"] #bg{background:linear-gradient(180deg,#bfeeff,#fff4cf 70%,#f6dfa0);background-size:100% 200%;opacity:.85;animation:sun 10s ease-in-out infinite alternate}
+:root[data-skin="fireworks"] #bg{background:radial-gradient(circle at 25% 35%,rgba(255,94,58,.4),transparent 18%),radial-gradient(circle at 75% 25%,rgba(58,255,208,.32),transparent 16%),radial-gradient(circle at 60% 70%,rgba(255,215,0,.32),transparent 20%);animation:burst 2.4s ease-out infinite}
+.pt.em{background:none;opacity:.85}.pt.fl{animation-name:fall}
+h1,h2,h3,.logo,.stat,nav a,.btn,summary{font-family:"Rajdhani","Segoe UI",system-ui,sans-serif;letter-spacing:.5px}
+h2{font-size:28px;text-transform:uppercase;letter-spacing:1.5px}
+h2::after{content:"";display:block;width:64px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ac),transparent);margin-top:6px}
+header{background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.logo{font-size:20px;background:linear-gradient(90deg,var(--tx),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}.logo b{color:inherit}
+nav a{transition:all .2s}nav a:hover{color:var(--tx);border-color:var(--ac)}nav a.on{box-shadow:0 0 18px color-mix(in srgb,var(--ac) 55%,transparent)}
+main>*{animation:none}
+.rv{opacity:0;translate:0 26px;transition:opacity .6s ease,translate .6s ease}.rv.in{opacity:1;translate:0 0}.card.rv{transition:opacity .6s ease,translate .6s ease,transform .2s,border-color .2s}
+.card{position:relative;overflow:hidden;background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--ac) 20%,transparent),transparent 70%);opacity:0;transition:opacity .25s;pointer-events:none}.card:hover::before{opacity:1}
+.hero.epic{padding:56px 18px 38px;position:relative;overflow:hidden;border:1px solid transparent;background:linear-gradient(color-mix(in srgb,var(--card) 85%,transparent),color-mix(in srgb,var(--card) 85%,transparent)) padding-box,linear-gradient(135deg,var(--ac),transparent 45%,var(--wa)) border-box}
+.hero.epic::before,.hero.epic::after{content:"";position:absolute;border-radius:50%;pointer-events:none;width:420px;height:420px;animation:orb 9s ease-in-out infinite alternate}
+.hero.epic::before{background:radial-gradient(circle,color-mix(in srgb,var(--ac) 38%,transparent),transparent 65%);top:-170px;left:-130px}
+.hero.epic::after{background:radial-gradient(circle,color-mix(in srgb,var(--wa) 28%,transparent),transparent 65%);bottom:-190px;right:-130px;animation-direction:alternate-reverse}
+@keyframes orb{to{transform:translate(110px,70px) scale(1.25)}}
+.hero.epic>*{position:relative}
+.hero.epic h1{font-size:clamp(34px,10vw,76px);font-weight:700;line-height:1;letter-spacing:2px;margin-bottom:14px}
+.hero.epic h1 span{background:linear-gradient(90deg,var(--ac),var(--wa));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.badge{display:inline-block;padding:5px 14px;border-radius:99px;border:1px solid var(--ac);color:var(--ac);font:700 12px Rajdhani,sans-serif;letter-spacing:2px;margin-bottom:16px}
+.btn.big{padding:14px 30px;font-size:18px;border-radius:12px}
+.pulse{animation:pulse 2.2s infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 60%,transparent)}70%,100%{box-shadow:0 0 0 18px transparent}}
+.cs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}.cs div{min-width:92px;padding:10px 16px;border-radius:12px;background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line)}
+.cs b{display:block;font:700 30px Rajdhani,sans-serif;color:var(--ac)}.cs small{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.mq{overflow:hidden;margin-top:18px;border-block:1px solid var(--line);padding:10px 0}.mq div{display:flex;width:max-content;animation:mq 24s linear infinite}
+.mq span{font:700 14px Rajdhani,sans-serif;letter-spacing:3px;color:var(--mu);white-space:nowrap;padding-right:40px}.mq span::before{content:"✦ ";color:var(--ac)}@keyframes mq{to{transform:translateX(-50%)}}
+.fc{text-decoration:none;color:inherit;display:block}.fc .ic{font-size:30px;display:block;margin-bottom:6px}.num{font:700 42px Rajdhani,sans-serif;color:var(--ac);line-height:1}
+.cta{margin-top:26px}.cta h2::after{margin:6px auto 0}
+footer{border-top:1px solid var(--line);margin-top:20px}footer a{color:var(--mu);margin:0 8px;text-decoration:none}footer a:hover{color:var(--ac)}
+#pg{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--wa));z-index:50}
+#up{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid var(--ac);background:var(--card);color:var(--ac);font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:.3s;z-index:15}#up.on{opacity:1;pointer-events:auto}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+<div class="bar"><div class="logo">🌿 AOTEAROA <b>NATION WIDE</b> RP 3.0</div></div>
+<nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<footer>© 2026 Aotearoa Nation Wide RP 3.0 · Not affiliated with Rockstar Games, Take-Two or Cfx.re</footer>
+
+<script>
+// ====== EDIT THESE ======
+var CFG={name:"Aotearoa Nation Wide RP 3.0",connect:"fivem://connect/YOUR-SERVER-IP:30120",ip:"YOUR-SERVER-IP:30120",discord:"https://discord.gg/YOUR-INVITE"};
+var RULES=[
+["Respect Everyone","No racism, hate speech, harassment or toxicity in or out of character. Treat players and staff with respect."],
+["No RDM / VDM","Random deathmatch and vehicle deathmatch are banned. You need a valid roleplay reason before using violence."],
+["Fear RP & Value of Life","Act like your character wants to live. Comply when outnumbered or held at gunpoint."],
+["No Metagaming","Never use out-of-character info (Discord, streams, other chars) in character."],
+["No Powergaming","Don’t force actions on others or do things that aren’t realistically possible."],
+["New Life Rule (NLR)","After being downed and respawning you forget the events leading up to it and must stay away from the area for 15 minutes."],
+["No Combat Logging","Leaving mid-scene to avoid RP is a ban-worthy offence."],
+["Stay in Character","Keep OOC talk to a minimum. Use /ooc or Discord for out-of-character chat."],
+["No Exploits or Cheats","Using mods, cheats, glitches or dupes will result in a permanent ban. Report bugs to staff."],
+["Gang & Crime Rules","Criminal activity needs good RP, realistic escalation and staff-approved group sizes."],
+["Emergency Services","Police, Ambulance and Fire must follow SOP and may not abuse powers or items."],
+["Listen to Staff","Staff decisions are final in the moment. Appeal afterwards through a support ticket."]];
+var FAQ=[
+["How do I join the server?","Press ‘Join Server’ on the Home page, or open FiveM and search for “"+CFG.name+"”. You’ll need to be in our Discord first."],
+["How do I get whitelisted?","Open the Apply page, fill in the form and wait for staff to review it in Discord. Most applications are answered within 48 hours."],
+["I got banned. Can I appeal?","Yes. Open a ticket in Discord under #ban-appeals with your ID, the reason given and your side of the story."],
+["How do I report a player?","Open a #player-report ticket with clips or screenshots, player names and the time. Don’t confront the player in game."],
+["My character or items are missing","Make a #support ticket with your character name, citizen ID and what is missing. Don’t re-buy items until staff reply."],
+["I’m crashing or can’t connect","Clear your FiveM cache, update your GPU drivers and restart FiveM. If it persists, post your error in #tech-support."],
+["How do I donate or get perks?","Check the Store section in Discord. Perks never give gameplay advantages that break the rules."]];
+var STAFF=[
+["Owner","Your Name","Founder & Head of Server"],
+["Co-Owner","Name Here","Community & Development"],
+["Head Admin","Name Here","Staff management"],
+["Admin","Name Here","Player support & rules"],
+["Moderator","Name Here","In-city moderation"],
+["Developer","Name Here","Scripts & server"],
+["Support","Name Here","Tickets & whitelist"]];
+var MEMBERS=[
+["Hemi Walker","Police Officer","NZ Police","Citizen"],
+["Aroha Ngata","Paramedic","St John","Citizen"],
+["Tane Parata","Mechanic","Auckland Autos","Citizen"],
+["Mere Tahu","Business Owner","The Kiwi Cafe","VIP"],
+["Rawiri Cook","Gang Leader","Southside Crew","Citizen"],
+["Kiri Moana","Lawyer","Moana & Co","VIP"]];
+var JOBS=[["👮","NZ Police","Keep Aotearoa safe"],["🚑","Ambulance / St John","Save lives"],["🚒","Fire & Emergency","Fight fires, rescue"],["🔧","Mechanics","Repair and tune"],["🏠","Real Estate","Sell homes"],["🚕","Taxi & Delivery","Move people & goods"],["🎣","Fishing & Farming","Work the land and sea"],["🏴","Gangs & Crime","Heists, drugs, turf wars"]];
+// ========================
+var PAGES=[["home","Home"],["rules","Rules"],["help","Help"],["members","Members"],["staff","Staff"],["jobs","Jobs"],["apply","Apply"],["panel","Staff Panel"]];
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ini(n){return n.split(" ").map(function(w){return w[0]}).join("").slice(0,2)}
+var V={
+home:function(){return '<div class="hero"><h1>Welcome to Aotearoa Nation Wide RP 3.0</h1><p>A serious New Zealand FiveM roleplay community. Build a story, join a crew, serve the city.</p><a class="btn" href="'+esc(CFG.connect)+'">▶ Join Server</a><a class="btn o" href="'+esc(CFG.discord)+'" target="_blank" rel="noopener">Discord</a><p style="margin:14px 0 0;font-size:13px">IP: <b>'+esc(CFG.ip)+'</b></p></div>'+
+'<div class="grid"><div class="card"><div class="stat">Online</div><p>Server status: see Discord</p></div><div class="card"><div class="stat">'+MEMBERS.length+'+</div><p>Featured citizens</p></div><div class="card"><div class="stat">'+STAFF.length+'</div><p>Staff roles</p></div><div class="card"><div class="stat">'+RULES.length+'</div><p>Core rules</p></div></div>'+
+'<h2 style="margin-top:26px">What we offer</h2><div class="grid">'+
+[["📜","Clear Rules","Fair, enforced rules for everyone."],["🛟","Fast Help","Tickets, FAQ and active support."],["💼","Custom Jobs","Legal and illegal careers."],["🇳🇿","NZ Themed","Kiwi vehicles, maps and culture."]].map(function(x){return '<div class="card"><h3>'+x[0]+' '+x[1]+'</h3><p>'+x[2]+'</p></div>'}).join("")+'</div>'},
+rules:function(){return '<h2>Server Rules</h2><p style="color:var(--mu)">By playing you agree to these rules. Staff may act on anything that harms the community, even if not listed.</p>'+RULES.map(function(r,i){return '<details'+(i<2?' open':'')+'><summary>'+(i+1)+'. '+esc(r[0])+'</summary><p>'+esc(r[1])+'</p></details>'}).join("")},
+help:function(){return '<h2>Help Centre</h2>'+FAQ.map(function(f){return '<details><summary>'+esc(f[0])+'</summary><p>'+f[1]+'</p></details>'}).join("")+
+'<h2 style="margin-top:26px">Need more help?</h2><div class="card"><div id="tf"><input id="t1" placeholder="Discord username"><select id="t2"><option>General Support</option><option>Player Report</option><option>Ban Appeal</option><option>Bug Report</option><option>Lost Items</option></select><textarea id="t3" rows="4" placeholder="Describe your issue"></textarea><button class="btn" onclick="tk()">Create Ticket Message</button><p id="tm" class="ok"></p></div></div>'},
+members:function(){return '<h2>Members</h2><input id="q" placeholder="Search members or jobs..." oninput="mem()"><div class="grid" id="ml"></div>'},
+staff:function(){return '<h2>Staff Team</h2><div class="grid">'+STAFF.map(function(s){return '<div class="card row"><div class="av">'+ini(s[1])+'</div><div><h3>'+esc(s[1])+'</h3><span class="tag'+(s[0].indexOf("Owner")>-1?' w':'')+'">'+esc(s[0])+'</span><p style="margin-top:4px">'+esc(s[2])+'</p></div></div>'}).join("")+'</div>'},
+jobs:function(){return '<h2>Jobs &amp; Departments</h2><div class="grid">'+JOBS.map(function(j){return '<div class="card"><h3>'+j[0]+' '+esc(j[1])+'</h3><p>'+esc(j[2])+'</p></div>'}).join("")+'</div>'},
+apply:function(){return '<h2>Whitelist Application</h2><div class="card"><input id="a1" placeholder="Discord username"><input id="a2" placeholder="Age"><input id="a3" placeholder="Character name"><textarea id="a4" rows="3" placeholder="Character backstory"></textarea><textarea id="a5" rows="3" placeholder="What is RDM, VDM and metagaming?"></textarea><button class="btn" onclick="ap()">Generate Application</button><p id="am" class="ok"></p></div>'}
+};
+function cp(txt,id,msg){var el=$(id);navigator.clipboard&&navigator.clipboard.writeText(txt).then(function(){el.textContent="Copied! Paste it in our Discord ticket channel. "+msg},function(){el.textContent="Copy this: "+txt}) || 0;if(!navigator.clipboard)el.textContent="Copy this: "+txt}
+function tk(){cp("**Ticket** | "+$("#t2").value+"\nUser: "+$("#t1").value+"\n"+$("#t3").value,"#tm","")}
+function ap(){cp("**Whitelist Application**\nDiscord: "+$("#a1").value+"\nAge: "+$("#a2").value+"\nCharacter: "+$("#a3").value+"\nBackstory: "+$("#a4").value+"\nRules: "+$("#a5").value,"#am","")}
+function mem(){var q=($("#q")?$("#q").value:"").toLowerCase();var l=MEMBERS.filter(function(m){return m.join(" ").toLowerCase().indexOf(q)>-1});$("#ml").innerHTML=l.length?l.map(function(m){return '<div class="card row"><div class="av">'+ini(m[0])+'</div><div><h3>'+esc(m[0])+'</h3><p>'+esc(m[1])+' · '+esc(m[2])+'</p><span class="tag'+(m[3]=="VIP"?' w':'')+'">'+esc(m[3])+'</span></div></div>'}).join(""):'<p style="color:var(--mu)">No members found.</p>'}
+function go(){var h=(location.hash||"#home").slice(1);if(!V[h])h="home";$("#nav").innerHTML=PAGES.map(function(p){return '<a href="#'+p[0]+'"'+(p[0]==h?' class="on"':'')+'>'+p[1]+'</a>'}).join("");$("#app").innerHTML=V[h]();if(h=="members")mem();if(h=="panel"&&ISADM){subs();apls()}if(h=="appeal")mine();if(h=="gallery")gal();chrome(h);scrollTo(0,0)}
+var APPS=[
+{id:"police",name:"Police Department",icon:"👮",on:true,desc:"Serve and protect Aotearoa as an officer.",q:["Discord username","Age","Character name","Why do you want to join the Police?","How would you handle a traffic stop with an uncooperative driver?","Explain Value of Life and use of force."]},
+{id:"fire",name:"Fire & Emergency",icon:"🚒",on:true,desc:"Fight fires and rescue citizens.",q:["Discord username","Age","Character name","Why do you want to join Fire?","Describe how you would respond to a vehicle fire with a trapped driver.","Any previous FiveM experience?"]},
+{id:"ems",name:"EMS / Ambulance",icon:"🚑",on:true,desc:"Save lives as a paramedic.",q:["Discord username","Age","Character name","Why do you want to join EMS?","How would you treat multiple patients at one scene?","What is your availability?"]},
+{id:"staff",name:"Staff Team",icon:"🛡️",on:true,desc:"Help run and moderate the server.",q:["Discord username","Age","Timezone and availability","Why do you want to be staff?","Previous staff experience?","How would you handle a rule-breaker who argues with you?"]}];
+var DB=null,ISADM=false,DOC=null,CUR=null;
+function rr(){var h=location.hash.slice(1);if(h=="apply"||h=="panel"){var y=scrollY;go();scrollTo(0,y)}}
+function save(){if(DOC)DOC.set({json:JSON.stringify(APPS)}).catch(function(e){alert("Could not save: "+(e&&e.message||e))});else alert("Saving needs the live database, log in with a staff account first (top right).");rr()}
+function loadDb(){if(!window.claude)return;claude.use("db").then(function(d){if(!d)return;DB=d;DOC=d.doc("config/apps");DOC.onSnapshot(function(s){var x=s.exists&&s.data();if(x&&x.json){try{APPS=JSON.parse(x.json)}catch(e){}}rr()},function(){});if(location.hash=="#panel"&&ISADM)subs()}).catch(function(){});claude.use("user").then(function(u){return u&&u.canEdit()}).then(function(v){ISADM=!!v;rr()}).catch(function(){})}
+V.apply=function(){
+if(CUR){var a=APPS.filter(function(x){return x.id==CUR})[0];if(a&&a.on)return '<a class="btn o" href="#apply" onclick="CUR=null;setTimeout(go,0)">← Back</a><h2>'+a.icon+' '+esc(a.name)+' Application</h2><div class="card">'+a.q.map(function(q){return '<label style="font-size:14px;color:var(--mu)">'+esc(q)+'</label><textarea rows="2" class="aq"></textarea>'}).join("")+'<button class="btn" onclick="sub()">Submit Application</button><p id="am" class="ok"></p></div>';CUR=null}
+return '<h2>Applications</h2><div class="grid">'+APPS.map(function(a){return '<div class="card"><h3>'+a.icon+' '+esc(a.name)+'</h3><p>'+esc(a.desc)+'</p><p style="margin:10px 0 0">'+(a.on?'<button class="btn" onclick="CUR=\''+esc(a.id)+'\';go()">Apply</button> <span class="tag">OPEN</span>':'<span class="tag w">CLOSED</span>')+'</p></div>'}).join("")+'</div>'};
+function sub(){var a=APPS.filter(function(x){return x.id==CUR})[0],qs=document.querySelectorAll(".aq"),ans=[],txt="**"+a.name+" Application**";a.q.forEach(function(q,i){ans.push({q:q,a:qs[i].value});txt+="\n**"+q+"**\n"+qs[i].value});
+var m=$("#am");if(DB){DB.collection("submissions").doc("s"+Date.now()+Math.random().toString(36).slice(2,6)).set({app:a.name,answers:JSON.stringify(ans),at:Date.now(),status:"new"}).then(function(){m.textContent="Submitted! Staff will review it soon."},function(){fb(txt,m)})}else fb(txt,m)}
+function fb(t,m){m.textContent="Copied. Paste it into your Discord ticket.";if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){m.textContent="Copy failed, please screenshot your answers."})}
+V.panel=function(){if(!ISADM)return '<h2>Staff Panel</h2><div class="card"><p>This panel is for staff only. Log in with a staff account (top right) to manage the site.</p></div>';
+return '<h2>Staff Panel</h2><button class="btn" onclick="addApp()">+ New Application</button>'+APPS.map(function(a,i){return '<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h3>'+a.icon+' '+esc(a.name)+'</h3><button class="btn'+(a.on?'':' o')+'" onclick="tg('+i+')">'+(a.on?'● ON':'○ OFF')+'</button></div><input value="'+esc(a.icon)+'" onchange="ed('+i+',\'icon\',this.value)" placeholder="Icon"><input value="'+esc(a.name)+'" onchange="ed('+i+',\'name\',this.value)" placeholder="Name"><input value="'+esc(a.desc)+'" onchange="ed('+i+',\'desc\',this.value)" placeholder="Description"><label style="font-size:13px;color:var(--mu)">Questions (one per line)</label><textarea rows="6" onchange="edq('+i+',this.value)">'+esc(a.q.join("\n"))+'</textarea><button class="btn o" onclick="rm('+i+')">🗑 Remove</button></div>'}).join("")+'<h2 style="margin-top:26px">Submissions</h2><div id="sl" style="color:var(--mu)">Loading…</div>'};
+function tg(i){APPS[i].on=!APPS[i].on;save()}
+function ed(i,k,v){APPS[i][k]=v;save()}
+function edq(i,v){APPS[i].q=v.split("\n").map(function(s){return s.trim()}).filter(Boolean);save()}
+function rm(i){if(confirm("Remove "+APPS[i].name+"?")){APPS.splice(i,1);save()}}
+function addApp(){APPS.push({id:"a"+Date.now(),name:"New Application",icon:"📝",on:false,desc:"Describe this application.",q:["Discord username","Age","Why do you want to join?"]});save()}
+function subs(){if(!DB)return;DB.collection("submissions").orderBy("at","desc").limit(50).get().then(function(q){var el=$("#sl");if(!el)return;if(q.empty){el.textContent="No submissions yet.";return}el.innerHTML=q.docs.map(function(d){var x=d.data(),an=[];try{an=JSON.parse(x.answers)}catch(e){}return '<details><summary>'+esc(x.app)+' · '+new Date(x.at).toLocaleString()+' <span class="tag'+(x.status=="new"?' w':'')+'">'+esc(x.status)+'</span></summary>'+an.map(function(r){return '<p><b>'+esc(r.q)+'</b><br>'+esc(r.a)+'</p>'}).join("")+'<p><button class="btn" onclick="st(\''+d.id+'\',\'accepted\')">Accept</button><button class="btn o" onclick="st(\''+d.id+'\',\'denied\')">Deny</button><button class="btn o" onclick="st(\''+d.id+'\',null)">Delete</button></p></details>'}).join("")},function(){var el=$("#sl");if(el)el.textContent="Could not load submissions."})}
+function st(id,s){var r=DB.collection("submissions").doc(id);(s?r.update({status:s}):r.delete()).then(subs)}
+var UID=null;
+function loadDb(){if(!window.claude)return;claude.use("db").then(function(d){if(!d)return;DB=d;DOC=d.doc("config/apps");DOC.onSnapshot(function(s){var x=s.exists&&s.data();if(x&&x.json){try{APPS=JSON.parse(x.json)}catch(e){}}rr()},function(){});if(location.hash=="#panel"&&ISADM)subs()}).catch(function(){});claude.use("user").then(function(u){if(!u)return false;u.id().then(function(i){UID=i});return u.canEdit()}).then(function(v){ISADM=!!v;rr()}).catch(function(){})}
+function sub(){var a=APPS.filter(function(x){return x.id==CUR})[0],qs=document.querySelectorAll(".aq"),ans=[],txt="**"+a.name+" Application**";a.q.forEach(function(q,i){ans.push({q:q,a:qs[i].value});txt+="\n**"+q+"**\n"+qs[i].value});var m=$("#am");
+if(DB&&UID){var r=DB.doc("submissions/"+UID),it={id:"s"+Date.now(),app:a.name,answers:JSON.stringify(ans),at:Date.now()};r.get().then(function(s){var l=[];try{l=JSON.parse((s.data()||{}).list||"[]")}catch(e){}l.push(it);return r.set({list:JSON.stringify(l)})}).then(function(){m.textContent="Submitted! Staff will review it soon."},function(){fb(txt,m)})}else fb(txt,m)}
+function subs(){if(!DB)return;Promise.all([DB.collection("submissions").get(),DB.collection("reviews").get()]).then(function(r){var el=$("#sl");if(!el)return;var rv={},all=[];r[1].docs.forEach(function(d){rv[d.id]=(d.data()||{}).status});r[0].docs.forEach(function(d){var l=[];try{l=JSON.parse((d.data()||{}).list||"[]")}catch(e){}l.forEach(function(x){if(rv[x.id]!="archived")all.push(x)})});all.sort(function(a,b){return b.at-a.at});if(!all.length){el.textContent="No submissions yet.";return}el.innerHTML=all.map(function(x){var an=[],s=rv[x.id]||"new";try{an=JSON.parse(x.answers)}catch(e){}return '<details><summary>'+esc(x.app)+' · '+new Date(x.at).toLocaleString()+' <span class="tag'+(s=="new"?' w':'')+'">'+esc(s)+'</span></summary>'+an.map(function(q){return '<p><b>'+esc(q.q)+'</b><br>'+esc(q.a)+'</p>'}).join("")+'<p><button class="btn" onclick="st(\''+esc(x.id)+'\',\'accepted\')">Accept</button><button class="btn o" onclick="st(\''+esc(x.id)+'\',\'denied\')">Deny</button><button class="btn o" onclick="st(\''+esc(x.id)+'\',\'archived\')">Archive</button></p></details>'}).join("")},function(){var el=$("#sl");if(el)el.textContent="Could not load submissions."})}
+function st(id,s){DB.doc("reviews/"+id).set({status:s}).then(subs)}
+PAGES.splice(7,0,["appeal","Ban Appeal"]);
+function rr(){var h=location.hash.slice(1);if(h=="appeal")mine();else if(h=="apply"||h=="panel"){var y=scrollY;go();scrollTo(0,y)}}
+V.appeal=function(){return '<h2>Ban Appeal</h2><p style="color:var(--mu)">Banned from our Discord or server? Appeal here and staff will review it. Be honest: false information means an automatic decline.</p><div class="card"><input id="b1" placeholder="Discord username"><input id="b2" placeholder="Discord ID (optional)"><input id="b3" placeholder="FiveM / Steam name"><select id="b4"><option>Discord ban</option><option>Server (FiveM) ban</option><option>Both</option></select><input id="b5" placeholder="Date of ban (approx.)"><textarea id="b6" rows="3" placeholder="Why were you banned? (as you understand it)"></textarea><textarea id="b7" rows="3" placeholder="Why should we unban you?"></textarea><textarea id="b8" rows="3" placeholder="What will you do differently?"></textarea><input id="b9" placeholder="Evidence links (optional)"><button class="btn" onclick="ap2()">Submit Appeal</button><p id="bm" class="ok"></p></div><h2 style="margin-top:26px">My Appeals</h2><div id="ml2" style="color:var(--mu)">Log in (top right) to submit appeals online and see their status.</div>'};
+function ap2(){var f=["b1","b2","b3","b4","b5","b6","b7","b8","b9"],lb=["Discord username","Discord ID","FiveM/Steam name","Ban type","Ban date","Ban reason","Why unban","What will change","Evidence"],ans=[],txt="**Ban Appeal**",m=$("#bm");f.forEach(function(k,i){var v=$("#"+k).value;ans.push({q:lb[i],a:v});txt+="\n**"+lb[i]+"**\n"+v});
+if(!ans[0].a.trim()||!ans[6].a.trim()){m.textContent="Please fill in your Discord username and why we should unban you.";return}
+if(DB&&UID){var r=DB.doc("appeals/"+UID),it={id:"p"+Date.now(),name:ans[0].a,type:ans[3].a,answers:JSON.stringify(ans),at:Date.now()};r.get().then(function(s){var l=[];try{l=JSON.parse((s.data()||{}).list||"[]")}catch(e){}l.push(it);return r.set({list:JSON.stringify(l)})}).then(function(){m.textContent="Appeal submitted. Check below for updates.";mine()},function(){fb2(txt,m)})}else fb2(txt,m)}
+function fb2(t,m){m.textContent="Could not submit online, so your appeal was copied. Send it to a staff member by another method (e.g. a friend in the server or staff email).";if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){m.textContent="Copy failed, please screenshot your answers and send them to staff."})}
+function mine(){var el=$("#ml2");if(!el||!DB||!window.claude)return;if(!UID){claude.use("user").then(function(u){return u&&u.id()}).then(function(i){if(i){UID=i;mine()}}).catch(function(){});return}
+Promise.all([DB.doc("appeals/"+UID).get(),DB.collection("appeal_reviews").get()]).then(function(r){var l=[],rv={};try{l=JSON.parse((r[0].data()||{}).list||"[]")}catch(e){}r[1].docs.forEach(function(d){rv[d.id]=d.data()||{}});if(!l.length){el.textContent="No appeals yet.";return}el.innerHTML=l.slice().reverse().map(function(x){var v=rv[x.id]||{},s=v.status||"pending";return '<div class="card" style="margin-bottom:8px"><span class="tag'+(s=="approved"?'':' w')+'">'+esc(s)+'</span> <small>'+new Date(x.at).toLocaleDateString()+' · '+esc(x.type)+'</small>'+(v.note?'<p>Staff note: '+esc(v.note)+'</p>':'')+'</div>'}).join("")},function(){})}
+function apls(){if(!DB||!$("#sl"))return;if(!$("#al"))$("#sl").insertAdjacentHTML("afterend",'<h2 style="margin-top:26px">Ban Appeals</h2><div id="al" style="color:var(--mu)">Loading…</div>');
+Promise.all([DB.collection("appeals").get(),DB.collection("appeal_reviews").get()]).then(function(r){var el=$("#al");if(!el)return;var rv={},all=[];r[1].docs.forEach(function(d){rv[d.id]=d.data()||{}});r[0].docs.forEach(function(d){var l=[];try{l=JSON.parse((d.data()||{}).list||"[]")}catch(e){}l.forEach(function(x){all.push(x)})});all.sort(function(a,b){return b.at-a.at});if(!all.length){el.textContent="No appeals yet.";return}el.innerHTML=all.map(function(x){var v=rv[x.id]||{},s=v.status||"pending",an=[];try{an=JSON.parse(x.answers)}catch(e){}return '<details><summary>'+esc(x.name)+' · '+esc(x.type)+' · '+new Date(x.at).toLocaleDateString()+' <span class="tag'+(s=="approved"?'':' w')+'">'+esc(s)+'</span></summary>'+an.map(function(q){return '<p><b>'+esc(q.q)+'</b><br>'+esc(q.a)+'</p>'}).join("")+(v.note?'<p class="ok">Note: '+esc(v.note)+'</p>':'')+'<p><button class="btn" onclick="ds(\''+esc(x.id)+'\',\'approved\')">Approve</button><button class="btn o" onclick="ds(\''+esc(x.id)+'\',\'declined\')">Decline</button></p></details>'}).join("")},function(){})}
+function ds(id,s){var n=prompt("Note for the applicant (optional):")||"";DB.doc("appeal_reviews/"+id).set({status:s,note:n}).then(apls)}
+PAGES.splice(7,0,["gallery","Gallery"]);
+var SK=[["auto","Auto","#2fd18b"],["neon","Neon City","#ff2bd6"],["sunset","Sunset","#ff8a3d"],["ocean","Ocean","#29b6f6"],["gold","Gold Rush","#ffc933"],["crimson","Crimson","#ff3b3b"],["aurora","Aurora","#5dffb0"],["matrix","Matrix","#00ff41"],["daylight","Daylight","#0f9a62"]];
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+function setSkin(k){var d=document.documentElement;if(k=="auto")d.removeAttribute("data-skin");else d.setAttribute("data-skin",k);ls("skin",k);tpr()}
+function setAnim(on){document.documentElement.setAttribute("data-anim",on?"on":"off");ls("anim",on?"on":"off");parts();tpr()}
+function tpr(){var k=ls("skin")||"auto",on=document.documentElement.getAttribute("data-anim")!="off";$("#tp").innerHTML='<b style="font-size:14px">Choose a theme</b><div style="margin:8px 0">'+SK.map(function(s){return '<button class="sw'+(s[0]==k?' on':'')+'" onclick="setSkin(\''+s[0]+'\')"><i style="background:'+s[2]+'"></i>'+s[1]+'</button>'}).join("")+'</div><button class="sw'+(on?' on':'')+'" onclick="setAnim('+(!on)+')">✨ Animations: '+(on?'ON':'OFF')+'</button>'}
+function parts(){var b=$("#bg");b.innerHTML="";if(document.documentElement.getAttribute("data-anim")=="off")return;for(var i=0;i<22;i++){var s=document.createElement("span"),z=3+Math.random()*6;s.className="pt";s.style.cssText="left:"+Math.random()*100+"%;width:"+z+"px;height:"+z+"px;animation-duration:"+(8+Math.random()*14)+"s;animation-delay:-"+Math.random()*20+"s";b.appendChild(s)}}
+function initSkin(){document.body.insertAdjacentHTML("afterbegin",'<div id="bg"></div><div id="tp"></div><div id="lb" onclick="this.classList.remove(\'on\')"></div>');var b=document.createElement("button");b.className="btn o";b.textContent="🎨 Themes";b.style.cssText="margin-left:auto;padding:7px 14px";b.onclick=function(){$("#tp").classList.toggle("on")};$(".bar").appendChild(b);var k=ls("skin")||"auto";if(k!="auto")document.documentElement.setAttribute("data-skin",k);document.documentElement.setAttribute("data-anim",ls("anim")=="off"?"off":"on");tpr();parts()}
+var GAL=[],GD=null,AS=null;
+function ldg(){if(!window.claude)return;claude.use("db").then(function(d){if(!d)return;GD=d.doc("config/gallery");GD.onSnapshot(function(s){var x=s.exists&&s.data();if(x&&x.json){try{GAL=JSON.parse(x.json)}catch(e){}}rr()},function(){})}).catch(function(){});claude.use("assets").then(function(a){AS=a;rr()}).catch(function(){})}
+function rr(){var h=location.hash.slice(1);if(h=="gallery")gal();else if(h=="appeal")mine();else if(h=="apply"||h=="panel"){var y=scrollY;go();scrollTo(0,y)}}
+V.gallery=function(){return '<h2>📸 Gallery</h2><p style="color:var(--mu)">Screenshots, events and moments from around Aotearoa.</p><div id="gu"></div><div id="gg" class="gg"></div>'};
+function gal(){var g=$("#gg");if(!g)return;var u=$("#gu");if(u&&ISADM&&AS&&!u.innerHTML)u.innerHTML='<div class="card" style="margin-bottom:14px"><h3>Post pictures (staff)</h3><input type="file" id="gf" accept="image/*" multiple><input id="gc" placeholder="Caption (optional)"><button class="btn" onclick="up()">Upload</button><p id="gm" class="ok"></p></div>';g.innerHTML=GAL.length?GAL.map(function(p,i){return '<div class="card" style="padding:8px"><img src="'+blobUrl(p.id)+'" loading="lazy" alt="'+esc(p.cap||"Gallery picture")+'" onclick="lb('+i+')"><p style="margin-top:6px">'+esc(p.cap||"")+'</p>'+(ISADM&&AS?'<button class="btn o" style="padding:4px 10px;font-size:12px" onclick="gdel('+i+')">Delete</button>':'')+'</div>'}).join(""):'<p style="color:var(--mu)">No pictures yet.</p>'}
+function lb(i){var l=$("#lb"),p=GAL[i];if(!p)return;l.innerHTML='<div style="text-align:center"><img src="'+blobUrl(p.id)+'" alt=""><p>'+esc(p.cap||"")+'</p></div>';l.classList.add("on")}
+function shrink(f){return new Promise(function(res){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);res(b||f)},"image/jpeg",.85)};im.onerror=function(){res(f)};im.src=u})}
+function up(){var fs=$("#gf").files,cap=$("#gc").value,m=$("#gm"),n=0;if(!fs.length){m.textContent="Choose a picture first.";return}if(!AS||!GD){m.textContent="Uploading needs editor access.";return}m.textContent="Uploading…";Array.prototype.reduce.call(fs,function(p,f){return p.then(function(){return shrink(f)}).then(function(b){return AS.upload(b)}).then(function(r){GAL.unshift({id:r.id,cap:cap,at:Date.now()});n++})},Promise.resolve()).then(function(){return GD.set({json:JSON.stringify(GAL)})}).then(function(){m.textContent=n+" picture(s) posted!";$("#gf").value="";$("#gc").value=""},function(e){m.textContent="Upload failed: "+(e&&e.message||e)})}
+function gdel(i){if(!confirm("Delete this picture?"))return;var p=GAL.splice(i,1)[0];GD.set({json:JSON.stringify(GAL)}).then(function(){if(AS)AS.delete(p.id).catch(function(){})})}
+SK.push(["seasonal","🎁 Seasonal Auto","#ff4a4a"],["christmas","🎄 Christmas","#ff4a4a"],["summer","☀️ Kiwi Summer","#00a8c6"],["newyear","🎉 New Year","#ffd700"],["valentine","💖 Valentine's","#ff4d88"],["easter","🐣 Easter","#a65ee0"],["matariki","⭐ Matariki","#ffd86b"],["halloween","🎃 Halloween","#ff7a00"],["fireworks","🎆 Guy Fawkes","#ff5e3a"]);
+var PE={christmas:["❄️","🎄","❄️"],halloween:["🎃","🦇","👻"],newyear:["🎉","✨","🥂"],valentine:["💖","💘","💝"],easter:["🥚","🐣","🌸"],matariki:["⭐","✨","🌟"],summer:["☀️","🌊","🏖️"],fireworks:["🎆","🎇","✨"]};
+function eff(k){if(k!="seasonal")return k;var d=new Date(),m=d.getMonth()+1,x=d.getDate();if(m==12&&x<=26)return"christmas";if(m==12||(m==1&&x<=3))return"newyear";if(m==2&&x>=7&&x<=14)return"valentine";if((m==6&&x>=20)||(m==7&&x<=20))return"matariki";if(m==10&&x>=24)return"halloween";if(m==11&&x<=5)return"fireworks";return"auto"}
+function applySkin(k){var d=document.documentElement,e=eff(k);if(e=="auto")d.removeAttribute("data-skin");else d.setAttribute("data-skin",e)}
+function setSkin(k){applySkin(k);ls("skin",k);parts();tpr()}
+function parts(){var b=$("#bg");b.innerHTML="";var d=document.documentElement;if(d.getAttribute("data-anim")=="off")return;var sk=d.getAttribute("data-skin"),em=PE[sk];for(var i=0;i<(em?20:22);i++){var s=document.createElement("span"),z=3+Math.random()*6;s.className="pt"+(em?" em":"")+(sk=="christmas"?" fl":"");if(em){s.textContent=em[i%em.length];s.style.fontSize=(14+Math.random()*16)+"px"}s.style.cssText+="left:"+Math.random()*100+"%;"+(em?"":"width:"+z+"px;height:"+z+"px;")+"animation-duration:"+(8+Math.random()*14)+"s;animation-delay:-"+Math.random()*20+"s";b.appendChild(s)}}
+function initSkin(){document.body.insertAdjacentHTML("afterbegin",'<div id="bg"></div><div id="tp"></div><div id="lb" onclick="this.classList.remove(\'on\')"></div>');var b=document.createElement("button");b.className="btn o";b.textContent="🎨 Themes";b.style.cssText="margin-left:auto;padding:7px 14px";b.onclick=function(){$("#tp").classList.toggle("on")};$(".bar").appendChild(b);applySkin(ls("skin")||"auto");document.documentElement.setAttribute("data-anim",ls("anim")=="off"?"off":"on");tpr();parts()}
+var SITE={news:[],cfg:{},rules:"",staff:"",members:"",banner:{on:false,text:""}},SD=null,NT=null,NOTE="",NL=0;
+function pl(t,n){return t.split("\n").map(function(l){return l.split("|").map(function(x){return x.trim()})}).filter(function(a){return a.length>=n&&a[0]})}
+function applySite(){var c=SITE.cfg||{},r;if(c.ip){CFG.ip=c.ip;CFG.connect="fivem://connect/"+c.ip}if(c.discord)CFG.discord=c.discord;if(SITE.rules&&(r=pl(SITE.rules,2)).length)RULES=r;if(SITE.staff&&(r=pl(SITE.staff,3)).length)STAFF=r;if(SITE.members&&(r=pl(SITE.members,3)).length)MEMBERS=r.map(function(a){a[3]=a[3]||"Citizen";return a})}
+function lds(){if(!window.claude)return;claude.use("db").then(function(d){if(!d)return;SD=d.doc("config/site");SD.onSnapshot(function(s){var x=s.exists&&s.data();if(x&&x.json){try{var j=JSON.parse(x.json);for(var k in j)SITE[k]=j[k]}catch(e){}}if(!SITE.news)SITE.news=[];applySite();rr()},function(){});NT=d.doc("notes/staff");NT.onSnapshot(function(s){var x=s.exists&&s.data();NOTE=(x&&x.text)||"";if(!NL){NL=1;rr()}},function(){})}).catch(function(){})}
+function sset(k,v){SITE[k]=v;if(!SD){alert("Saving needs the live database. Log in with a staff account first (top right).");return}SD.set({json:JSON.stringify(SITE)}).catch(function(e){alert("Could not save: "+(e&&e.message||e))});applySite();rr()}
+function rr(){var h=location.hash.slice(1)||"home";if(h=="gallery")gal();else if(h=="appeal")mine();else{var y=scrollY;go();scrollTo(0,y)}}
+function chrome(h){var a=$("#app"),bn=SITE.banner||{};if(!a)return;if(bn.on&&bn.text)a.insertAdjacentHTML("afterbegin",'<div class="card" style="border-color:var(--wa);margin-bottom:14px"><b style="color:var(--wa)">⚠️ '+esc(bn.text)+'</b></div>');if(h=="home"&&SITE.news&&SITE.news.length)a.insertAdjacentHTML("beforeend",'<h2 style="margin-top:26px">📢 Latest News</h2>'+SITE.news.slice(0,5).map(function(n){return '<div class="card" style="margin-bottom:10px"><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p><small style="color:var(--mu)">'+new Date(n.at).toLocaleDateString()+'</small></div>'}).join(""))}
+function dt(t,b){return '<details><summary>'+t+'</summary>'+b+'</details>'}
+function addNews(){var t=$("#nt").value.trim(),b=$("#nb").value.trim();if(!t)return;SITE.news.unshift({t:t,b:b,at:Date.now()});sset("news",SITE.news)}
+function delNews(i){SITE.news.splice(i,1);sset("news",SITE.news)}
+function sbn(){sset("banner",{on:$("#bo").checked,text:$("#bt").value})}
+function scfg(){var ip=$("#si").value.trim(),d=$("#sd").value.trim();if(!/^[\w.-]+(:\d{1,5})?$/.test(ip)){alert("Invalid server IP");return}if(d.indexOf("https://")!=0){alert("Discord link must start with https://");return}sset("cfg",{ip:ip,discord:d})}
+var P0=V.panel;
+V.panel=function(){var h=P0();if(!ISADM)return h;var b=SITE.banner||{},j=function(a){return esc(a.map(function(r){return r.join(" | ")}).join("\n"))};
+var t='<h2>Staff Panel</h2><h3 style="margin:0 0 10px">Site Tools</h3>'+
+dt('📢 Announcements','<input id="nt" placeholder="Title"><textarea id="nb" rows="3" placeholder="Message"></textarea><button class="btn" onclick="addNews()">Post to Home</button>'+SITE.news.map(function(n,i){return '<p><b>'+esc(n.t)+'</b> <small>'+new Date(n.at).toLocaleDateString()+'</small><br>'+esc(n.b)+' <a href="#panel" onclick="delNews('+i+');return false">🗑 Delete</a></p>'}).join(""))+
+dt('🚨 Site Banner','<label><input id="bo" type="checkbox" style="width:auto" '+(b.on?'checked':'')+' onchange="sbn()"> Show banner on every page</label><input id="bt" value="'+esc(b.text||"")+'" placeholder="e.g. Server restart at 8pm" onchange="sbn()">')+
+dt('⚙️ Server Settings','<input id="si" value="'+esc(CFG.ip)+'" placeholder="Server IP:port"><input id="sd" value="'+esc(CFG.discord)+'" placeholder="https://discord.gg/..."><button class="btn" onclick="scfg()">Save</button>')+
+dt('📜 Edit Rules','<p>One per line: Title | Description</p><textarea rows="10" onchange="sset(\'rules\',this.value)">'+j(RULES)+'</textarea>')+
+dt('🛡️ Edit Staff Roster','<p>One per line: Role | Name | Description</p><textarea rows="8" onchange="sset(\'staff\',this.value)">'+j(STAFF)+'</textarea>')+
+dt('👥 Edit Members','<p>One per line: Name | Job | Organisation | Tag (Citizen/VIP)</p><textarea rows="8" onchange="sset(\'members\',this.value)">'+j(MEMBERS)+'</textarea>')+
+dt('📝 Staff Notes (private)','<textarea rows="6" placeholder="Shared notes only staff can see" onchange="NOTE=this.value;NT&&NT.set({text:this.value})">'+esc(NOTE)+'</textarea>');
+return t+h.replace('<h2>Staff Panel</h2>','<h3 style="margin:26px 0 10px">Applications</h3>')};
+function nzNow(){var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Pacific/Auckland",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()),o={};p.forEach(function(x){o[x.type]=+x.value});return o.hour*3600+o.minute*60+o.second}
+function rsi(){var n=nzNow(),ts=((SITE.restart||{}).times||"").split(",").map(function(s){var m=s.trim().match(/^(\d{1,2}):(\d{2})$/);return m&&+m[1]<24&&+m[2]<60?m[1]*3600+m[2]*60:null}).filter(function(x){return x!==null});if(!ts.length)return null;var l=1e9,s=1e9;ts.forEach(function(t){l=Math.min(l,(t-n+86400)%86400);s=Math.min(s,(n-t+86400)%86400)});return{left:l,since:s}}
+function fmt(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+"h ":"")+m+"m "+s%60+"s"}
+var LP="";
+function phase(i){return i.since<300?"now":i.left<=900?"soon":""}
+function rsw(){var i=rsi(),st=SITE.status||{},k=st.state||"online",c={online:"#2fd18b",restarting:"#f2b84b",maintenance:"#ff5555"}[k]||"#2fd18b",lbl={online:"Online",restarting:"Restarting",maintenance:"Maintenance"}[k]||"Online";return '<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><b><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+c+';margin-right:8px;box-shadow:0 0 8px '+c+'"></span>Server: '+lbl+'</b>'+(st.note?'<p>'+esc(st.note)+'</p>':'')+'</div><div><small style="color:var(--mu)">Next scheduled restart (NZ time)</small><div class="stat" id="rs" style="font-size:22px">'+(i?fmt(i.left):'Not set')+'</div></div></div></div>'}
+function chrome(h){var a=$("#app"),bn=SITE.banner||{},i=rsi(),st=SITE.status||{};if(!a)return;LP=i?phase(i):"";var m=st.state=="restarting"?"🔄 The server is restarting. Back shortly.":st.state=="maintenance"?"🛠 The server is in maintenance.":LP=="now"?"🔄 Scheduled restart in progress. Back in a few minutes.":LP=="soon"?'⏳ Server restart in <span id="rsbt">'+fmt(i.left)+'</span>':"";
+if(m)a.insertAdjacentHTML("afterbegin",'<div class="card" style="border-color:var(--wa);margin-bottom:14px"><b style="color:var(--wa)">'+m+(st.note&&st.state!="online"?' · '+esc(st.note):'')+'</b></div>');
+if(bn.on&&bn.text)a.insertAdjacentHTML("afterbegin",'<div class="card" style="border-color:var(--wa);margin-bottom:14px"><b style="color:var(--wa)">⚠️ '+esc(bn.text)+'</b></div>');
+if(h=="home"){var hr=a.querySelector(".hero");if(hr)hr.insertAdjacentHTML("afterend",rsw());if(SITE.news&&SITE.news.length)a.insertAdjacentHTML("beforeend",'<h2 style="margin-top:26px">📢 Latest News</h2>'+SITE.news.slice(0,5).map(function(n){return '<div class="card" style="margin-bottom:10px"><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p><small style="color:var(--mu)">'+new Date(n.at).toLocaleDateString()+'</small></div>'}).join(""))}}
+function srt(){sset("restart",{times:$("#rt").value})}
+function sst(s){sset("status",{state:s,note:$("#sn").value,at:Date.now()})}
+var P1=V.panel;
+V.panel=function(){var h=P1();if(!ISADM)return h;return h.replace('<h3 style="margin:0 0 10px">Site Tools</h3>','<h3 style="margin:0 0 10px">Site Tools</h3>'+dt('🔄 Server Status &amp; Restarts','<p>Restart times in NZ time, 24h, comma separated. Match your txAdmin schedule:</p><input id="rt" value="'+esc((SITE.restart||{}).times||"")+'" placeholder="04:00, 12:00, 20:00" onchange="srt()"><p>Manual status for unscheduled restarts:</p><input id="sn" placeholder="Optional note" value="'+esc((SITE.status||{}).note||"")+'"><button class="btn" onclick="sst(\'online\')">● Online</button><button class="btn o" onclick="sst(\'restarting\')">🔄 Restarting</button><button class="btn o" onclick="sst(\'maintenance\')">🛠 Maintenance</button>'))};
+setInterval(function(){var i=rsi();if(!i)return;var e=$("#rs");if(e)e.textContent=fmt(i.left);var p=phase(i);if(p!=LP){LP=p;rr();return}var b=$("#rsbt");if(b)b.textContent=fmt(i.left)},1000);
+var TASKS=[],WARNS=[],HB="",TD=null,WD=null,HD=null;
+function pr(){var a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))rr()}
+function lds2(){if(!window.claude)return;claude.use("db").then(function(d){if(!d)return;TD=d.doc("notes/tasks");TD.onSnapshot(function(s){var x=s.exists&&s.data();try{TASKS=JSON.parse((x&&x.json)||"[]")}catch(e){}pr()},function(){});WD=d.doc("notes/warns");WD.onSnapshot(function(s){var x=s.exists&&s.data();try{WARNS=JSON.parse((x&&x.json)||"[]")}catch(e){}pr()},function(){});HD=d.doc("notes/handbook");HD.onSnapshot(function(s){var x=s.exists&&s.data();HB=(x&&x.text)||"";pr()},function(){})}).catch(function(){})}
+function tsv(ref,data){if(!ref){alert("Saving needs the live database. Log in with a staff account first (top right).");return}ref.set(data).catch(function(e){alert("Could not save: "+(e&&e.message||e))});rr()}
+function svT(){tsv(TD,{json:JSON.stringify(TASKS)})}
+function addTask(){var t=$("#tk").value.trim();if(!t)return;TASKS.unshift({t:t,a:$("#ta").value.trim(),d:0});svT()}
+function tgTask(i){TASKS[i].d=TASKS[i].d?0:1;svT()}
+function delTask(i){TASKS.splice(i,1);svT()}
+function svW(){tsv(WD,{json:JSON.stringify(WARNS)})}
+function addWarn(){var p=$("#wp").value.trim(),r=$("#wr").value.trim();if(!p||!r)return;WARNS.unshift({id:Date.now(),p:p,s:$("#ws").value,r:r,at:Date.now()});svW()}
+function delWarn(id){if(!confirm("Delete this log entry?"))return;WARNS=WARNS.filter(function(x){return x.id!=id});svW()}
+function wlist(q){q=(q||"").toLowerCase();var l=WARNS.filter(function(w){return (w.p+" "+w.r+" "+w.s).toLowerCase().indexOf(q)>-1});return l.length?l.map(function(w){return '<p><span class="tag w">'+esc(w.s)+'</span> <b>'+esc(w.p)+'</b> <small>'+new Date(w.at).toLocaleDateString()+'</small><br>'+esc(w.r)+' <a href="#panel" onclick="delWarn('+(+w.id)+');return false">🗑</a></p>'}).join(""):'<p>No entries.</p>'}
+function wf(){var e=$("#wl");if(e)e.innerHTML=wlist($("#wq").value)}
+function addEvt(){var t=$("#et").value.trim(),w=$("#ew").value;if(!t||!w)return;SITE.events=SITE.events||[];SITE.events.push({t:t,when:w,d:$("#ed").value.trim()});sset("events",SITE.events)}
+function delEvt(i){SITE.events.splice(i,1);sset("events",SITE.events)}
+var C0=chrome;
+chrome=function(h){C0(h);var a=$("#app");if(h!="home"||!a)return;var du=(SITE.duty||"").split("\n").map(function(x){return x.trim()}).filter(Boolean),now=Date.now(),ev=(SITE.events||[]).filter(function(e){return new Date(e.when).getTime()>=now-3600000}).sort(function(x,y){return new Date(x.when)-new Date(y.when)}).slice(0,5),r=$("#rs"),c=r?r.closest(".card"):a.querySelector(".hero");if(!c)return;c.insertAdjacentHTML("afterend",'<div class="card" style="margin-top:14px"><b>🟢 Staff on duty:</b> <span style="color:var(--mu)">'+(du.length?du.map(esc).join(", "):"No staff listed right now")+'</span></div>'+(ev.length?'<h2 style="margin-top:26px">📅 Upcoming Events</h2>'+ev.map(function(e){return '<div class="card" style="margin-bottom:10px"><h3>'+esc(e.t)+'</h3><small class="ok">'+esc(new Date(e.when).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}))+'</small>'+(e.d?'<p>'+esc(e.d)+'</p>':'')+'</div>'}).join(""):""))};
+var P2=V.panel;
+V.panel=function(){var h=P2();if(!ISADM)return h;var st=function(n,l){return '<div class="card"><div class="stat">'+n+'</div><p>'+l+'</p></div>'},mk='<h3 style="margin:0 0 10px">Site Tools</h3>',ev=SITE.events||[];
+return h.replace(mk,function(){return mk+'<details open><summary>📊 Dashboard</summary><div class="grid" style="margin-top:10px">'+st(APPS.filter(function(x){return x.on}).length+"/"+APPS.length,"Applications open")+st(GAL.length,"Gallery pictures")+st(SITE.news.length,"News posts")+st(ev.length,"Events")+st(TASKS.filter(function(t){return !t.d}).length,"Open tasks")+st(WARNS.length,"Warnings logged")+'</div></details>'+
+dt('🟢 Staff On Duty','<p>One name per line. Shown publicly on Home.</p><textarea rows="4" onchange="sset(\'duty\',this.value)">'+esc(SITE.duty||"")+'</textarea>')+
+dt('📅 Events Calendar','<input id="et" placeholder="Event title"><input id="ew" type="datetime-local"><textarea id="ed" rows="2" placeholder="Details (optional)"></textarea><button class="btn" onclick="addEvt()">Add Event</button>'+ev.map(function(e,i){return '<p><b>'+esc(e.t)+'</b> <small>'+esc(e.when)+'</small> <a href="#panel" onclick="delEvt('+i+');return false">🗑</a></p>'}).join(""))+
+dt('✅ Staff Tasks (private)','<input id="tk" placeholder="New task"><input id="ta" placeholder="Assigned to (optional)"><button class="btn" onclick="addTask()">Add Task</button>'+TASKS.map(function(t,i){return '<p><label><input type="checkbox" style="width:auto" '+(t.d?'checked':'')+' onchange="tgTask('+i+')"> '+(t.d?'<s>':'')+esc(t.t)+(t.a?' → '+esc(t.a):'')+(t.d?'</s>':'')+'</label> <a href="#panel" onclick="delTask('+i+');return false">🗑</a></p>'}).join(""))+
+dt('⚠️ Player Warnings Log (private)','<input id="wp" placeholder="Player name / ID"><select id="ws"><option>Warning</option><option>Strike</option><option>Kick</option><option>Temp Ban</option><option>Perm Ban</option></select><textarea id="wr" rows="2" placeholder="Reason / evidence"></textarea><button class="btn" onclick="addWarn()">Log It</button><input id="wq" placeholder="Search the log..." oninput="wf()"><div id="wl">'+wlist("")+'</div>')+
+dt('📘 Staff Handbook (private)','<textarea rows="10" placeholder="Procedures, ban guidelines, templates..." onchange="HB=this.value;HD&&HD.set({text:this.value})">'+esc(HB)+'</textarea>')})};
+function dmc(){var t=$("#dmt");if(navigator.clipboard)navigator.clipboard.writeText(t.value);else{t.select();document.execCommand("copy")}}
+function dmBox(a,s,n){var ans={};try{JSON.parse(a.answers).forEach(function(x){ans[x.q]=x.a})}catch(e){}var id=(ans["Discord ID"]||"").replace(/\D/g,""),nm=ans["Discord username"]||a.name,txt=s=="approved"?"Hi "+nm+", your ban appeal for "+CFG.name+" has been APPROVED ✅. "+(n?"Staff note: "+n+" ":"")+"You can rejoin here and please follow the rules: "+CFG.discord:"Hi "+nm+", your ban appeal for "+CFG.name+" has been DECLINED. "+(n?"Reason: "+n+" ":"")+"You can see the decision on our website under Ban Appeal.";var o=$("#dm");if(o)o.remove();document.body.insertAdjacentHTML("beforeend",'<div id="dm" style="position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px"><div class="card" style="max-width:520px;width:100%"><h3>📨 Message for '+esc(nm)+'</h3><p>The website can’t send Discord messages itself, so copy this and send it to them.</p><textarea id="dmt" rows="6" style="margin-top:10px">'+esc(txt)+'</textarea><button class="btn" onclick="dmc()">📋 Copy</button>'+(id.length>=15?'<a class="btn o" target="_blank" rel="noopener" href="https://discord.com/users/'+id+'">Open Discord profile</a>':'')+'<button class="btn o" onclick="$(\'#dm\').remove()">Close</button>'+(s=="approved"?'<p style="margin-top:10px">⚠️ Remember to unban them in Discord and on the server first.</p>':'')+'</div></div>');if(window.notifyDiscord&&id.length>=15){var x0=document.createElement("p");x0.id="dmr";x0.className="ok";x0.textContent="Sending via Discord bot…";$("#dmt").parentNode.appendChild(x0);window.notifyDiscord(id,txt).then(function(r){x0.textContent=r&&r.dm?"✅ Sent to them as a Discord DM.":r&&r.posted?"⚠️ Couldn’t DM them (closed DMs, or banned). Posted in the results channel instead.":"⚠️ Couldn’t send automatically. Copy the message below."},function(){x0.textContent="⚠️ Couldn’t send automatically. Copy the message below."})}}
+function ds(id,s){var n=prompt("Note for the applicant (optional):")||"";DB.doc("appeal_reviews/"+id).set({status:s,note:n}).then(function(){apls();DB.collection("appeals").get().then(function(q){var f=null;q.docs.forEach(function(d){var l=[];try{l=JSON.parse((d.data()||{}).list||"[]")}catch(e){}l.forEach(function(x){if(x.id==id)f=x})});if(f)dmBox(f,s,n)})})}
+PAGES.splice(3,0,["faq","FAQ"]);
+var FC="All";
+function FDEF(){var n=CFG.name;return [["General","What is "+n+"?","A serious New Zealand themed FiveM roleplay community where you build a character and a story in Aotearoa."],["General","Is the server free to play?","Yes. Joining and playing is free. Optional perks may be available in our Discord."],["Joining","What do I need to play?","A legitimate copy of GTA V on PC, FiveM installed, a working microphone and a Discord account."],["Joining","How do I join the server?","Press Join Server on the Home page, or search for "+n+" in FiveM. You must be in our Discord first."],["Joining","How do I get whitelisted?","Fill in a whitelist application in our Discord or on the Apply page and wait for staff to review it, usually within 48 hours."],["Rules","Where can I read the rules?","On the Rules page of this website. Everyone must read them before playing."],["Rules","I got banned. Can I appeal?","Yes. Go to the Ban Appeal page, fill in the form honestly and check back for the decision."],["Support","How do I report a player?","Open a player report ticket with clips or screenshots, the player name and the time. Do not confront them in game."],["Support","My character or items are missing","Make a support ticket with your character name, citizen ID and what is missing. Do not re-buy items until staff reply."],["Support","I am crashing or cannot connect","Clear your FiveM cache, update your GPU drivers and restart FiveM. If it keeps happening, post your error in tech support."],["Jobs","How do I join Police, Fire or EMS?","Open the Apply page and submit an application when that department is open."],["Jobs","How do I become staff?","Staff applications open from time to time on the Apply page. Keep an eye on announcements on the Home page."]]}
+function faqs(){var r;if(SITE.faqt&&(r=pl(SITE.faqt,3)).length)return r;return FDEF()}
+V.faq=function(){return '<h2>❓ Frequently Asked Questions</h2><input id="fs" placeholder="Search questions..." oninput="fq()"><div id="fc" style="margin-bottom:12px"></div><div id="fl"></div><div class="card" style="margin-top:16px"><b>Still stuck?</b><p>Open a ticket on the Help page or ask staff in Discord.</p></div>'};
+function fq(){var e=$("#fl");if(!e)return;var q=($("#fs")?$("#fs").value:"").toLowerCase(),all=faqs(),cats=["All"];all.forEach(function(x){if(cats.indexOf(x[0])<0)cats.push(x[0])});if(cats.indexOf(FC)<0)FC="All";$("#fc").innerHTML=cats.map(function(c){return '<button class="btn'+(c==FC?'':' o')+'" style="padding:6px 14px;font-size:13px" onclick="FC=this.textContent;fq()">'+esc(c)+'</button>'}).join("");var l=all.filter(function(x){return (FC=="All"||x[0]==FC)&&x.join(" ").toLowerCase().indexOf(q)>-1});e.innerHTML=l.length?l.map(function(x){return '<details><summary>'+esc(x[1])+'</summary><p>'+esc(x[2])+'</p></details>'}).join(""):'<p style="color:var(--mu)">No results. Try different words or open a ticket on the Help page.</p>'}
+var C1=chrome;
+chrome=function(h){C1(h);if(h=="faq")fq()};
+var P3=V.panel;
+V.panel=function(){var h=P3();if(!ISADM)return h;var mk='<h3 style="margin:0 0 10px">Site Tools</h3>';return h.replace(mk,function(){return mk+dt('❓ Edit FAQ','<p>One per line: Category | Question | Answer. Clear the box to restore the defaults.</p><textarea rows="12" onchange="sset(\'faqt\',this.value)">'+esc(faqs().map(function(r){return r.join(" | ")}).join("\n"))+'</textarea>')})};
+var IC={home:"🏠",rules:"📜",help:"🛟",faq:"❓",members:"👥",staff:"🛡️",jobs:"💼",gallery:"📸",apply:"📝",appeal:"⚖️",panel:"🔧"};
+PAGES.forEach(function(p){p[1]=(IC[p[0]]||"")+" "+p[1]});
+V.home=function(){var open=APPS.filter(function(a){return a.on}).length,t=["SERIOUS ROLEPLAY","POLICE","FIRE","EMS","GANGS","BUSINESSES","NZ THEMED","ACTIVE STAFF"].map(function(x){return '<span>'+x+'</span>'}).join("");
+return '<div class="hero epic"><div class="badge">🇳🇿 NEW ZEALAND FIVEM ROLEPLAY</div><h1>AOTEAROA<br><span>NATION WIDE RP</span> 3.0</h1><p>Real stories. Real crime. Real community. Step into the most immersive Kiwi roleplay city on FiveM.</p><a class="btn big pulse" href="'+esc(CFG.connect)+'">▶ PLAY NOW</a><a class="btn o big" href="'+esc(CFG.discord)+'" target="_blank" rel="noopener">💬 JOIN DISCORD</a><div><button class="btn o" onclick="cpip(this)">📋 '+esc(CFG.ip)+'</button></div><div class="cs">'+[[RULES.length,"Rules"],[JOBS.length,"Careers"],[open,"Apps Open"],[STAFF.length,"Staff Roles"]].map(function(x){return '<div><b class="cnt" data-n="'+x[0]+'">0</b><small>'+x[1]+'</small></div>'}).join("")+'</div></div>'+
+'<div class="mq"><div>'+t+t+'</div></div><h2 style="margin-top:30px">Why Aotearoa RP</h2><div class="grid">'+
+[["⚖️","Fair Rules & Appeals","Clear rules and a proper ban appeal system.","#rules"],["🚓","Emergency Services","Police, Fire and EMS careers to apply for.","#apply"],["💼","Jobs & Crime","Legal careers and criminal paths.","#jobs"],["📸","Community Gallery","Screenshots and moments from the city.","#gallery"],["🛟","Help Centre","FAQ, tickets and quick answers.","#faq"],["🎨","Epic Themes","Tap Themes up top for holiday modes.","#home"]].map(function(x){return '<a class="card fc" href="'+x[3]+'"><span class="ic">'+x[0]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p></a>'}).join("")+'</div>'+
+'<h2 style="margin-top:30px">How to Join</h2><div class="grid">'+[["1","Join our Discord","Get your roles and read the rules."],["2","Apply for Whitelist","Submit your application and wait for staff."],["3","Connect & Play","Open FiveM and start your story."]].map(function(x){return '<div class="card"><div class="num">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>'}).join("")+'</div>'+
+'<div class="hero cta"><h2>Ready to start your story?</h2><a class="btn big pulse" href="'+esc(CFG.connect)+'">▶ JOIN THE SERVER</a></div>'};
+function cpip(b){if(navigator.clipboard)navigator.clipboard.writeText(CFG.ip);var o=b.textContent;b.textContent="✅ Copied!";setTimeout(function(){b.textContent=o},1500)}
+function cnts(){document.querySelectorAll(".cnt").forEach(function(e){var n=+e.dataset.n,t0=performance.now();(function f(t){var p=Math.min(1,(t-t0)/1200);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)})}
+var RO=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var t=e.target;t.classList.add("in");RO.unobserve(t);setTimeout(function(){t.style.transitionDelay=""},900)}})},{threshold:.06}):null;
+function rv(){if(!RO)return;document.querySelectorAll("#app .card,#app details,#app h2,#app .mq,#app .hero").forEach(function(e,i){e.classList.add("rv");e.style.transitionDelay=(i%6)*70+"ms";RO.observe(e)})}
+var C2=chrome;
+chrome=function(h){C2(h);if(h=="home")cnts();var f=$("#fdl");if(f)f.href=CFG.discord;if(h!="panel")rv()};
+function epic(){document.body.insertAdjacentHTML("beforeend",'<div id="pg"></div><button id="up" aria-label="Back to top" onclick="scrollTo({top:0,behavior:\'smooth\'})">↑</button>');$("footer").innerHTML='<div style="font:700 18px Rajdhani,sans-serif;letter-spacing:2px;color:var(--tx)">🌿 AOTEAROA <b style="color:var(--ac)">NATION WIDE RP</b> 3.0</div><div style="margin:10px 0"><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="#apply">Apply</a><a href="#appeal">Ban Appeal</a><a href="#staff">Staff</a><a id="fdl" href="'+esc(CFG.discord)+'" target="_blank" rel="noopener">Discord</a></div>© 2026 Aotearoa Nation Wide RP 3.0 · Not affiliated with Rockstar Games, Take-Two or Cfx.re';
+document.addEventListener("mousemove",function(e){var c=e.target.closest&&e.target.closest(".card");if(c){var r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}});
+addEventListener("scroll",function(){var m=document.documentElement.scrollHeight-innerHeight;$("#pg").style.width=(m>0?scrollY/m*100:0)+"%";$("#up").classList.toggle("on",scrollY>500)},{passive:true})}
+var LIVE=null;
+function liveState(){if(!LIVE)return null;return Date.now()-LIVE.at>180000?{state:"offline",note:"No signal from the server right now"}:LIVE}
+function rsw(){var i=rsi(),st=SITE.status||{},lv=liveState(),man=st.state&&st.state!="online",k=man?st.state:(lv?lv.state:"online"),note=man?st.note:(lv&&lv.note)||"",c={online:"#2fd18b",restarting:"#f2b84b",maintenance:"#ff5555",offline:"#ff5555"}[k]||"#2fd18b",lbl={online:"Online",restarting:"Restarting",maintenance:"Maintenance",offline:"Offline"}[k]||"Online";return '<div class="card" id="rsw" style="margin-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><b><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+c+';margin-right:8px;box-shadow:0 0 8px '+c+'"></span>Server: '+lbl+'</b>'+(lv&&k=="online"&&lv.max?'<p>👥 '+(+lv.players||0)+' / '+(+lv.max)+' players online</p>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div><div><small style="color:var(--mu)">Next scheduled restart (NZ time)</small><div class="stat" id="rs" style="font-size:22px">'+(i?fmt(i.left):'Not set')+'</div></div></div></div>'}
+function liveUpd(){var e=$("#rsw");if(e)e.outerHTML=rsw()}
+function ldl(){if(!window.claude)return;claude.use("db").then(function(d){if(!d)return;d.doc("config/live").onSnapshot(function(s){var f=!LIVE;LIVE=s.exists?s.data():null;if(f)pr();else liveUpd()},function(){});setInterval(liveUpd,30000)}).catch(function(){})}
+var C3=chrome;chrome=function(h){C3(h);var lv=liveState(),st=SITE.status||{},a=$("#app");if(a&&lv&&(!st.state||st.state=="online")&&(lv.state=="restarting"||lv.state=="offline"))a.insertAdjacentHTML("afterbegin",'<div class="card" style="border-color:var(--wa);margin-bottom:14px"><b style="color:var(--wa)">'+(lv.state=="offline"?"🔴 The server is currently offline.":"🔄 The server is restarting. Back shortly.")+'</b></div>')};
+window.addEventListener("hashchange",go);go();loadDb();ldg();lds();lds2();initSkin();epic();ldl();
+</script>
+</body>
+</html>
