@@ -138,6 +138,67 @@
       dt("🎄 Christmas", '<label><input type="checkbox" style="width:auto" ' + (SITE.xmasOff ? '' : 'checked') + ' onchange="xmasSave(\'xmasOff\',!this.checked)"> Show Christmas extras (until 26 December)</label><input placeholder="Holiday event banner text" value="' + esc(SITE.xmasText || "") + '" onchange="xmasSave(\'xmasText\',this.value)">');
   };
 
+  // ---- New Year: 27 December to 2 January (NZ time is UTC+13) ----
+  var nyTest = false;
+  function nyOn() { var d = new Date(), m = d.getMonth(); return nyTest || (!SITE.nyOff && ((m == 11 && d.getDate() >= 27) || (m == 0 && d.getDate() <= 2))); }
+  function nyTarget() { var d = new Date(), y = d.getMonth() == 0 ? d.getFullYear() - 1 : d.getFullYear(); return { at: Date.UTC(y, 11, 31, 11), year: y + 1 }; }
+  function nyText() {
+    var t = nyTarget(), s = Math.floor((t.at - Date.now()) / 1000);
+    if (s <= 0) return "Happy New Year " + t.year + "! 🎆";
+    return Math.floor(s / 86400) + "d " + Math.floor(s / 3600) % 24 + "h " + Math.floor(s / 60) % 60 + "m " + s % 60 + "s until " + t.year;
+  }
+  function burst() {
+    if (!nyOn() || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-anim") == "off") return;
+    var x = 10 + Math.random() * 80, y = 10 + Math.random() * 45, hue = Math.floor(Math.random() * 360);
+    for (var i = 0; i < 24; i++) (function (i) {
+      var p = document.createElement("i"), a = i / 24 * 6.283, r = 60 + Math.random() * 60;
+      p.style.cssText = "position:fixed;z-index:41;pointer-events:none;width:6px;height:6px;border-radius:50%;left:" + x + "vw;top:" + y + "vh;background:hsl(" + hue + ",95%,60%)";
+      document.body.appendChild(p);
+      p.animate([{ transform: "none", opacity: 1 }, { transform: "translate(" + Math.cos(a) * r + "px," + (Math.sin(a) * r + 30) + "px)", opacity: 0 }], { duration: 1200, easing: "ease-out" }).onfinish = function () { p.remove(); };
+    })(i);
+  }
+  setInterval(function () { var el = $("#nycd"); if (el) el.textContent = nyText(); }, 1000);
+  setInterval(burst, 1500);
+  window.nyPreview = function () { nyTest = true; location.hash = "#home"; };
+
+  // ---- Server map ----
+  var PT = { Police: "👮", Fire: "🚒", Hospital: "🏥", Business: "🏪", Hangout: "📍" };
+  function pins() { return pl(SITE.pins || "", 4); }
+  function mapBox(click) {
+    if (!SITE.mapImg) return '<p>Map coming soon.</p>';
+    return '<div style="position:relative;max-width:900px;margin:auto"><img src="' + esc(SITE.mapImg) + '" alt="Server map" style="width:100%;display:block;border-radius:12px' + (click ? ';cursor:crosshair" onclick="pinAdd(event)' : '') + '">' +
+      pins().map(function (p) { return '<button title="' + esc(p[1]) + '" onclick="pinShow(this)" data-n="' + esc(p[0] + ": " + p[1]) + '" style="position:absolute;left:' + (parseFloat(p[2]) || 0) + '%;top:' + (parseFloat(p[3]) || 0) + '%;transform:translate(-50%,-50%);background:none;border:0;font-size:24px;cursor:pointer;padding:4px">' + (PT[p[0]] || "📍") + '</button>'; }).join('') + '</div><p class="pinname ok" style="text-align:center">Tap a pin to see its name.</p>';
+  }
+  V.map = function () { return '<h2>🗺️ Server Map</h2>' + mapBox(false); };
+  PAGES.splice(PAGES.length - 1, 0, ["map", "🗺️ Map"]);
+  window.pinShow = function (b) { b.parentNode.nextElementSibling.textContent = b.getAttribute("data-n"); };
+  window.pinAdd = function (e) {
+    var n = $("#pinn").value.replace(/[|\n]/g, " ").trim(), r = e.target.getBoundingClientRect();
+    if (!n) { alert("Type the place name first, then click the map."); return; }
+    var row = [$("#pint").value, n, ((e.clientX - r.left) / r.width * 100).toFixed(1), ((e.clientY - r.top) / r.height * 100).toFixed(1)].join(" | ");
+    sset("pins", (SITE.pins ? SITE.pins + "\n" : "") + row);
+  };
+  window.mapUp = function (el) {
+    var f = el.files[0];
+    if (!f) return;
+    if (!AS) { alert("Uploading needs a staff login."); return; }
+    shrink(f).then(function (b) { return AS.upload(b); }).then(function (r) { sset("mapImg", r.url); }).catch(function (e) { alert("Upload failed: " + (e.message || e)); });
+  };
+
+  var chromeNY = chrome;
+  chrome = function (h) {
+    chromeNY(h);
+    if (h == "home" && nyOn()) $("#app").insertAdjacentHTML("afterbegin", '<div class="card" style="text-align:center;margin-bottom:14px;border:2px solid #e8b923"><h3>🎆 New Year in Aotearoa 🥳</h3><div class="stat" id="nycd">' + nyText() + '</div></div>');
+  };
+
+  var panelNY = V.panel;
+  V.panel = function () {
+    var h = panelNY();
+    if (!ISADM) return h;
+    return h + dt("🗺️ Server map", '<p>1. Upload a map picture.</p><input type="file" accept="image/*" onchange="mapUp(this)"><p>2. Pick a type, type a name, then click the map.</p><select id="pint">' + Object.keys(PT).map(function (k) { return '<option>' + k + '</option>'; }).join('') + '</select><input id="pinn" placeholder="Place name">' + mapBox(true) + '<p>Edit or delete pins (Type | Name | Across % | Down %):</p><textarea rows="5" onchange="sset(\'pins\',this.value)">' + esc(SITE.pins || "") + '</textarea>') +
+      dt("🎆 New Year", '<label><input type="checkbox" style="width:auto" ' + (SITE.nyOff ? '' : 'checked') + ' onchange="sset(\'nyOff\',!this.checked)"> Show New Year extras (27 December to 2 January)</label><button class="btn o" onclick="nyPreview()">Preview now (only you see it)</button>');
+  };
+
   var css = document.createElement("style");
   css.textContent = "#xsnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}#xsnow i{position:absolute;top:-20px;color:#fff;text-shadow:0 0 4px #6aa;font-style:normal;animation:xfall linear infinite}@keyframes xfall{to{transform:translateY(105vh) rotate(360deg)}}@media (max-width:640px){#nav{display:flex;flex-wrap:nowrap;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}#nav a{white-space:nowrap;padding:12px 14px}.btn{min-height:44px}input,select,textarea{font-size:16px}.grid{grid-template-columns:1fr}}";
   document.head.appendChild(css);
