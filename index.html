@@ -770,6 +770,89 @@ input.bad,textarea.bad,select.bad{border-color:#ff6b6b!important;box-shadow:0 0 
 :root[data-skin="deep"]{--bg:#03080c;--card:#081218;--line:#122430;--tx:#d8eef5;--mu:#6a9aab;--ac:#1ec8b8;--ac2:#0a2e2e;--wa:#4dd0e1;color-scheme:dark}
 :root[data-skin="deep"] #bg{background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 55%),radial-gradient(ellipse at 30% 30%,color-mix(in srgb,#4dd0e1 10%,transparent),transparent 40%);opacity:.6}
 
+
+/* ========== EPIC STAFF PANEL ========== */
+.sp-wrap{max-width:1100px}
+.sp-head{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+  margin-bottom:20px;
+}
+.sp-head h2{margin:0;font-size:28px}
+.sp-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;
+  background:color-mix(in srgb,var(--ac) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);
+  color:var(--ac);letter-spacing:.5px;
+}
+.sp-tabs{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;
+  padding:6px;border-radius:16px;
+  background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(12px);
+}
+.sp-tabs button{
+  padding:10px 16px;border-radius:12px;border:0;cursor:pointer;
+  background:transparent;color:var(--mu);font:600 13px Outfit,system-ui,sans-serif;
+  transition:all .2s;
+}
+.sp-tabs button:hover{color:var(--tx);background:color-mix(in srgb,var(--ac) 8%,transparent)}
+.sp-tabs button.on{
+  background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 70%,#1dbf6e));
+  color:#04140d;font-weight:700;
+  box-shadow:0 4px 18px color-mix(in srgb,var(--ac) 35%,transparent);
+}
+.sp-pane{display:none;animation:fin .35s ease}
+.sp-pane.on{display:block}
+.sp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.sp-stat{
+  background:var(--glass);border:1px solid var(--line);border-radius:16px;
+  padding:18px 16px;text-align:center;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+}
+.sp-stat:hover{
+  transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--ac) 40%,var(--line));
+  box-shadow:0 12px 32px color-mix(in srgb,#000 30%,transparent);
+}
+.sp-stat .n{
+  font:800 28px Rajdhani,sans-serif;color:var(--ac);
+  text-shadow:0 0 20px color-mix(in srgb,var(--ac) 40%,transparent);
+  line-height:1.1;
+}
+.sp-stat .l{font-size:12px;color:var(--mu);margin-top:4px;text-transform:uppercase;letter-spacing:.6px}
+.sp-section{margin-bottom:22px}
+.sp-section h3{
+  margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px;
+}
+.sp-section h3::before{
+  content:"";width:4px;height:18px;border-radius:4px;
+  background:linear-gradient(180deg,var(--ac),var(--wa));
+}
+.sp-card{
+  background:var(--glass);border:1px solid var(--line);border-radius:16px;
+  padding:18px;margin-bottom:12px;
+}
+.sp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sp-quick{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;
+}
+.sp-quick button{
+  padding:14px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--tx);cursor:pointer;font:600 13px Outfit,sans-serif;
+  text-align:left;transition:all .2s;
+}
+.sp-quick button:hover{
+  border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card));
+  transform:translateY(-2px);
+}
+.sp-quick button span{display:block;font-size:22px;margin-bottom:6px}
+.sp-locked{
+  text-align:center;padding:48px 24px;border-radius:20px;
+  background:var(--glass);border:1px solid var(--line);
+}
+.sp-locked .lock-icon{font-size:48px;margin-bottom:12px;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--ac) 30%,transparent))}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="logo.png">
@@ -1576,6 +1659,215 @@ if(_appSubmitFinal){
         app.insertAdjacentHTML("beforeend",'<div class="app-status-box"><h2>Your application status</h2><div id="myAppStatus"><p style="color:var(--mu);font-size:14px">Loading…</p></div></div>');
         myAppStatus();
       }
+    }
+  };
+})();
+
+
+/* ========== MASSIVE STAFF PANEL UPGRADE ========== */
+var SPTAB="overview";
+
+function spTab(id){
+  SPTAB=id;
+  document.querySelectorAll(".sp-tabs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")===id)});
+  document.querySelectorAll(".sp-pane").forEach(function(p){p.classList.toggle("on",p.id==="sp-"+id)});
+  if(id==="apps"){setTimeout(function(){if(typeof subs==="function")subs()},40)}
+  if(id==="appeals"){setTimeout(function(){if(typeof apls==="function")apls()},40)}
+}
+
+V.panel=function(){
+  if(!ISADM){
+    return '<div class="sp-wrap"><div class="sp-locked"><div class="lock-icon">🔐</div><h2 style="margin:0 0 8px">Staff Panel</h2><p style="color:var(--mu);max-width:360px;margin:0 auto 18px">This area is for staff only. Log in with a staff Discord account using the button top-right.</p><p style="color:var(--mu);font-size:13px">Need access? Ask an owner to add your role.</p></div></div>';
+  }
+
+  var openApps=APPS.filter(function(x){return x.on}).length;
+  var openTasks=TASKS.filter(function(t){return !t.d}).length;
+  var ev=(SITE.events||[]).length;
+  var news=(SITE.news||[]).length;
+  var b=SITE.banner||{};
+  var st=SITE.status||{};
+  var lv=typeof liveState==="function"?liveState():null;
+  var pl=lv&&lv.state==="online"?(+lv.players||0):"—";
+  var mx=lv&&lv.max?(+lv.max):"";
+
+  var html='<div class="sp-wrap">';
+  html+='<div class="sp-head"><div><h2>🔧 Staff Command Centre</h2><p style="color:var(--mu);margin:4px 0 0;font-size:14px">Manage Aotearoa Nation Wide RP</p></div><span class="sp-badge">🛡️ STAFF ACCESS</span></div>';
+
+  // Tabs
+  var tabs=[["overview","📊 Overview"],["apps","📝 Applications"],["appeals","⚖️ Appeals"],["content","📢 Content"],["server","🖥️ Server"],["tools","🛠️ Tools"]];
+  html+='<div class="sp-tabs">'+tabs.map(function(t){return '<button data-t="'+t[0]+'" class="'+(SPTAB===t[0]?"on":"")+'" onclick="spTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join("")+'</div>';
+
+  // ===== OVERVIEW =====
+  html+='<div class="sp-pane'+(SPTAB==="overview"?" on":"")+'" id="sp-overview">';
+  html+='<div class="sp-stats">';
+  html+='<div class="sp-stat"><div class="n">'+pl+(mx?"/"+mx:"")+'</div><div class="l">Players online</div></div>';
+  html+='<div class="sp-stat"><div class="n">'+openApps+'/'+APPS.length+'</div><div class="l">Apps open</div></div>';
+  html+='<div class="sp-stat"><div class="n">'+news+'</div><div class="l">News posts</div></div>';
+  html+='<div class="sp-stat"><div class="n">'+ev+'</div><div class="l">Events</div></div>';
+  html+='<div class="sp-stat"><div class="n">'+openTasks+'</div><div class="l">Open tasks</div></div>';
+  html+='<div class="sp-stat"><div class="n">'+WARNS.length+'</div><div class="l">Warn logs</div></div>';
+  html+='</div>';
+
+  html+='<div class="sp-section"><h3>Quick actions</h3><div class="sp-quick">';
+  html+='<button onclick="spTab(\'apps\')"><span>📝</span>Review applications</button>';
+  html+='<button onclick="spTab(\'appeals\')"><span>⚖️</span>Ban appeals</button>';
+  html+='<button onclick="spTab(\'content\')"><span>📢</span>Post announcement</button>';
+  html+='<button onclick="spTab(\'server\')"><span>🔄</span>Server status</button>';
+  html+='<button onclick="sst(\'online\');spTab(\'server\')"><span>🟢</span>Set Online</button>';
+  html+='<button onclick="sst(\'restarting\');spTab(\'server\')"><span>🟡</span>Set Restarting</button>';
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Server snapshot</h3><div class="sp-card">';
+  html+='<p style="margin:0 0 8px"><b>Status:</b> '+(st.state||"online")+(st.note?" — "+esc(st.note):"")+'</p>';
+  html+='<p style="margin:0 0 8px"><b>Banner:</b> '+(b.on?('ON — "'+esc(b.text||"")+'"'):"Off")+'</p>';
+  html+='<p style="margin:0"><b>Restart times (NZ):</b> '+esc((SITE.restart||{}).times||"Not set")+'</p>';
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Staff on duty (public)</h3><div class="sp-card">';
+  html+='<textarea rows="3" id="dutyBox" placeholder="One name per line" onchange="sset(\'duty\',this.value)">'+esc(SITE.duty||"")+'</textarea>';
+  html+='<p style="color:var(--mu);font-size:12px;margin:8px 0 0">Shown on the home page for players.</p></div></div>';
+  html+='</div>';
+
+  // ===== APPLICATIONS =====
+  html+='<div class="sp-pane'+(SPTAB==="apps"?" on":"")+'" id="sp-apps">';
+  html+='<div class="sp-section"><h3>Application forms</h3>';
+  html+='<div class="sp-actions" style="margin-bottom:14px"><button class="btn" onclick="addApp()">+ New application type</button></div>';
+  html+=APPS.map(function(a,i){
+    return '<div class="sp-card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">'
+      +'<h3 style="margin:0">'+a.icon+' '+esc(a.name)+'</h3>'
+      +'<button class="btn'+(a.on?'':' o')+'" onclick="tg('+i+')">'+(a.on?'● OPEN':'○ CLOSED')+'</button></div>'
+      +'<div class="grid" style="margin-top:12px">'
+      +'<input value="'+esc(a.icon)+'" onchange="ed('+i+',\'icon\',this.value)" placeholder="Icon">'
+      +'<input value="'+esc(a.name)+'" onchange="ed('+i+',\'name\',this.value)" placeholder="Name">'
+      +'</div>'
+      +'<input value="'+esc(a.desc)+'" onchange="ed('+i+',\'desc\',this.value)" placeholder="Description" style="margin-top:8px">'
+      +'<label style="font-size:13px;color:var(--mu);margin-top:10px;display:block">Questions (one per line)</label>'
+      +'<textarea rows="5" onchange="edq('+i+',this.value)">'+esc(a.q.join("\n"))+'</textarea>'
+      +'<div class="sp-actions"><button class="btn o" onclick="rm('+i+')">🗑 Remove</button></div></div>';
+  }).join("");
+  html+='</div>';
+  html+='<div class="sp-section"><h3>Incoming submissions</h3><div class="sp-card"><div id="sl" style="color:var(--mu)">Loading…</div></div></div>';
+  html+='</div>';
+
+  // ===== APPEALS =====
+  html+='<div class="sp-pane'+(SPTAB==="appeals"?" on":"")+'" id="sp-appeals">';
+  html+='<div class="sp-section"><h3>Ban appeals</h3><div class="sp-card"><div id="al" style="color:var(--mu)">Loading…</div></div></div>';
+  html+='</div>';
+
+  // ===== CONTENT =====
+  html+='<div class="sp-pane'+(SPTAB==="content"?" on":"")+'" id="sp-content">';
+  html+='<div class="sp-section"><h3>Announcements (home page)</h3><div class="sp-card">';
+  html+='<input id="nt" placeholder="Title"><textarea id="nb" rows="3" placeholder="Message"></textarea>';
+  html+='<div class="sp-actions"><button class="btn" onclick="addNews()">Post announcement</button></div>';
+  if(SITE.news&&SITE.news.length){
+    html+='<div style="margin-top:14px">'+SITE.news.map(function(n,i){
+      return '<p style="margin:0 0 10px"><b>'+esc(n.t)+'</b> <small style="color:var(--mu)">'+new Date(n.at).toLocaleDateString()+'</small><br>'+esc(n.b)+' <a href="#panel" onclick="delNews('+i+');return false">🗑</a></p>';
+    }).join("")+'</div>';
+  }
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Moving site banner</h3><div class="sp-card">';
+  html+='<label style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input id="bo" type="checkbox" style="width:auto" '+(b.on?"checked":"")+' onchange="sbn()"> Show epic scrolling banner on every page</label>';
+  html+='<input id="bt" value="'+esc(b.text||"")+'" placeholder="e.g. Whitelist is OPEN — apply now · Server event Saturday 8pm NZ" onchange="sbn()">';
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Events calendar</h3><div class="sp-card">';
+  html+='<input id="et" placeholder="Event title"><input id="ew" type="datetime-local"><textarea id="ed" rows="2" placeholder="Details (optional)"></textarea>';
+  html+='<div class="sp-actions"><button class="btn" onclick="addEvt()">Add event</button></div>';
+  var events=SITE.events||[];
+  if(events.length){
+    html+='<div style="margin-top:12px">'+events.map(function(e,i){
+      return '<p style="margin:0 0 8px"><b>'+esc(e.t)+'</b> <small>'+esc(e.when)+'</small> <a href="#panel" onclick="delEvt('+i+');return false">🗑</a></p>';
+    }).join("")+'</div>';
+  }
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Edit FAQ</h3><div class="sp-card">';
+  html+='<p style="color:var(--mu);font-size:13px;margin:0 0 8px">One per line: Category | Question | Answer</p>';
+  html+='<textarea rows="10" onchange="sset(\'faqt\',this.value)">'+esc((typeof faqs==="function"?faqs():[]).map(function(r){return r.join(" | ")}).join("\n"))+'</textarea>';
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Edit rules</h3><div class="sp-card">';
+  html+='<p style="color:var(--mu);font-size:13px;margin:0 0 8px">One per line: Title | Description</p>';
+  html+='<textarea rows="10" onchange="sset(\'rules\',this.value)">'+esc(RULES.map(function(r){return r.join(" | ")}).join("\n"))+'</textarea>';
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Staff roster (public)</h3><div class="sp-card">';
+  html+='<p style="color:var(--mu);font-size:13px;margin:0 0 8px">One per line: Role | Name | Description</p>';
+  html+='<textarea rows="6" onchange="sset(\'staff\',this.value)">'+esc(STAFF.map(function(r){return r.join(" | ")}).join("\n"))+'</textarea>';
+  html+='</div></div>';
+  html+='</div>';
+
+  // ===== SERVER =====
+  html+='<div class="sp-pane'+(SPTAB==="server"?" on":"")+'" id="sp-server">';
+  html+='<div class="sp-section"><h3>Live status</h3><div class="sp-card">';
+  html+='<p style="margin:0 0 12px">Set this when the server is restarting or in maintenance (overrides live probe).</p>';
+  html+='<input id="sn" placeholder="Optional public note" value="'+esc(st.note||"")+'">';
+  html+='<div class="sp-actions">';
+  html+='<button class="btn" onclick="sst(\'online\')">🟢 Online</button>';
+  html+='<button class="btn o" onclick="sst(\'restarting\')">🔄 Restarting</button>';
+  html+='<button class="btn o" onclick="sst(\'maintenance\')">🛠 Maintenance</button>';
+  html+='</div></div></div>';
+
+  html+='<div class="sp-section"><h3>Scheduled restarts (NZ time)</h3><div class="sp-card">';
+  html+='<p style="color:var(--mu);font-size:13px;margin:0 0 8px">24h times, comma separated — match txAdmin</p>';
+  html+='<input id="rt" value="'+esc((SITE.restart||{}).times||"")+'" placeholder="04:00, 12:00, 20:00" onchange="srt()">';
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Connection settings</h3><div class="sp-card">';
+  html+='<input id="si" value="'+esc(CFG.ip)+'" placeholder="Server IP:port">';
+  html+='<input id="sd" value="'+esc(CFG.discord)+'" placeholder="https://discord.gg/...">';
+  html+='<div class="sp-actions"><button class="btn" onclick="scfg()">Save connection</button></div>';
+  html+='</div></div>';
+  html+='</div>';
+
+  // ===== TOOLS =====
+  html+='<div class="sp-pane'+(SPTAB==="tools"?" on":"")+'" id="sp-tools">';
+  html+='<div class="sp-section"><h3>Staff tasks (private)</h3><div class="sp-card">';
+  html+='<input id="tk" placeholder="New task"><input id="ta" placeholder="Assigned to (optional)">';
+  html+='<div class="sp-actions"><button class="btn" onclick="addTask()">Add task</button></div>';
+  html+=TASKS.length?'<div style="margin-top:12px">'+TASKS.map(function(t,i){
+    return '<p style="margin:0 0 8px"><label><input type="checkbox" style="width:auto" '+(t.d?"checked":"")+' onchange="tgTask('+i+')"> '+(t.d?"<s>":"")+esc(t.t)+(t.a?" → "+esc(t.a):"")+(t.d?"</s>":"")+'</label> <a href="#panel" onclick="delTask('+i+');return false">🗑</a></p>';
+  }).join("")+'</div>':'';
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Player warnings log (private)</h3><div class="sp-card">';
+  html+='<input id="wp" placeholder="Player name / ID">';
+  html+='<select id="ws"><option>Warning</option><option>Strike</option><option>Kick</option><option>Temp Ban</option><option>Perm Ban</option></select>';
+  html+='<textarea id="wr" rows="2" placeholder="Reason / evidence"></textarea>';
+  html+='<div class="sp-actions"><button class="btn" onclick="addWarn()">Log it</button></div>';
+  html+='<input id="wq" placeholder="Search the log..." oninput="wf()" style="margin-top:12px">';
+  html+='<div id="wl" style="margin-top:10px">'+wlist("")+'</div>';
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Staff handbook (private)</h3><div class="sp-card">';
+  html+='<textarea rows="12" placeholder="Procedures, ban guidelines, response templates..." onchange="HB=this.value;HD&&HD.set({text:this.value})">'+esc(HB)+'</textarea>';
+  html+='</div></div>';
+
+  html+='<div class="sp-section"><h3>Staff notes (private)</h3><div class="sp-card">';
+  html+='<textarea rows="6" placeholder="Shared notes only staff can see" onchange="NOTE=this.value;NT&&NT.set({text:this.value})">'+esc(NOTE)+'</textarea>';
+  html+='</div></div>';
+  html+='</div>';
+
+  html+='</div>'; // wrap
+  return html;
+};
+
+// After panel renders, load dynamic lists
+(function(){
+  var prevGo=window.go;
+  window.go=function(){
+    prevGo.apply(this,arguments);
+    var h=(location.hash||"#home").slice(1);
+    if(h==="panel"&&ISADM){
+      setTimeout(function(){
+        if(SPTAB==="apps"&&typeof subs==="function")subs();
+        if(SPTAB==="appeals"&&typeof apls==="function")apls();
+        // default load apps list into overview-friendly state
+        if(SPTAB==="overview"){/* stats only */}
+        else if(typeof subs==="function"&&$("#sl"))subs();
+        if(typeof apls==="function"&&$("#al"))apls();
+      },50);
     }
   };
 })();
