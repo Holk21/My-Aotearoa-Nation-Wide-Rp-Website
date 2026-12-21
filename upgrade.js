@@ -74,8 +74,72 @@
     return h;
   };
 
+  // ---- Showcase page ----
+  var CATS = ["Police", "Fire", "EMS", "Business"];
+  V.showcase = function () {
+    var r = pl(SITE.show || "", 2);
+    return '<h2>🚘 Vehicles &amp; Businesses</h2>' + (r.length ? CATS.map(function (c) {
+      var l = r.filter(function (x) { return x[0].toLowerCase() == c.toLowerCase(); });
+      return l.length ? '<h3 style="margin-top:22px">' + c + '</h3><div class="grid">' + l.map(function (x) {
+        return '<div class="card">' + (/^https:\/\//i.test(x[3] || "") ? '<img src="' + esc(x[3]) + '" alt="' + esc(x[1]) + '" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px">' : '') + '<h3>' + esc(x[1]) + '</h3><p>' + esc(x[2] || "") + '</p></div>';
+      }).join('') + '</div>' : '';
+    }).join('') : '<p>Showcase coming soon.</p>');
+  };
+  PAGES.splice(PAGES.length - 1, 0, ["showcase", "🚘 Showcase"]);
+
+  window.showAdd = function () {
+    var n = $("#shn").value.trim(), f = $("#shf").files[0];
+    function clean(v) { return v.replace(/[|\n]/g, " ").trim(); }
+    function save(url) {
+      var row = [$("#shc").value, clean(n), clean($("#shd").value), url].join(" | ");
+      sset("show", (SITE.show ? SITE.show + "\n" : "") + row);
+    }
+    if (!n) { alert("Enter a name first."); return; }
+    if (!f) { save(""); return; }
+    if (!AS) { alert("Uploading needs a staff login."); return; }
+    shrink(f).then(function (b) { return AS.upload(b); }).then(function (r) { save(r.url); }).catch(function (e) { alert("Upload failed: " + (e.message || e)); });
+  };
+
+  // ---- Christmas: on through 26 December unless staff switch it off ----
+  function xmasOn() { var d = new Date(); return !SITE.xmasOff && d.getMonth() == 11 && d.getDate() <= 26; }
+  // Midnight starting 25 December, New Zealand time (UTC+13).
+  function countdown() {
+    var ms = Date.UTC(new Date().getFullYear(), 11, 24, 11) - Date.now();
+    if (ms <= 0) return "Meri Kirihimete! Merry Christmas!";
+    var s = Math.floor(ms / 1000);
+    return Math.floor(s / 86400) + "d " + Math.floor(s / 3600) % 24 + "h " + Math.floor(s / 60) % 60 + "m " + s % 60 + "s until Christmas";
+  }
+  function snow() {
+    var box = $("#xsnow");
+    if (!xmasOn() || matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-anim") == "off") { if (box) box.remove(); return; }
+    if (box) return;
+    box = document.createElement("div"); box.id = "xsnow";
+    for (var i = 0; i < 30; i++) {
+      var f = document.createElement("i"); f.textContent = "❄";
+      f.style.cssText = "left:" + Math.random() * 100 + "%;font-size:" + (8 + Math.random() * 12) + "px;animation-duration:" + (7 + Math.random() * 8) + "s;animation-delay:-" + Math.random() * 15 + "s";
+      box.appendChild(f);
+    }
+    document.body.appendChild(box);
+  }
+  setInterval(function () { var el = $("#xcd"); if (el) el.textContent = countdown(); snow(); }, 1000);
+
+  var chromeBefore = chrome;
+  chrome = function (h) {
+    chromeBefore(h); snow();
+    if (h == "home" && xmasOn()) $("#app").insertAdjacentHTML("afterbegin", '<div class="card" style="text-align:center;margin-bottom:14px;border:2px solid #d63c3c"><h3>🎄 ' + esc(SITE.xmasText || "Christmas in Aotearoa") + ' 🎅</h3><div class="stat" id="xcd">' + countdown() + '</div></div>');
+  };
+  window.xmasSave = function (k, v) { sset(k, v); };
+
+  var panelBefore = V.panel;
+  V.panel = function () {
+    var h = panelBefore();
+    if (!ISADM) return h;
+    return h + dt("🚘 Showcase", '<select id="shc">' + CATS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select><input id="shn" placeholder="Name"><input id="shd" placeholder="Short description"><input id="shf" type="file" accept="image/*"><button class="btn" onclick="showAdd()">Add to showcase</button><p>Edit or delete (Category | Name | Description | Image link):</p><textarea rows="6" onchange="sset(\'show\',this.value)">' + esc(SITE.show || "") + '</textarea>') +
+      dt("🎄 Christmas", '<label><input type="checkbox" style="width:auto" ' + (SITE.xmasOff ? '' : 'checked') + ' onchange="xmasSave(\'xmasOff\',!this.checked)"> Show Christmas extras (until 26 December)</label><input placeholder="Holiday event banner text" value="' + esc(SITE.xmasText || "") + '" onchange="xmasSave(\'xmasText\',this.value)">');
+  };
+
   var css = document.createElement("style");
-  css.textContent = "@media (max-width:640px){#nav{display:flex;flex-wrap:nowrap;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}#nav a{white-space:nowrap;padding:12px 14px}.btn{min-height:44px}input,select,textarea{font-size:16px}.grid{grid-template-columns:1fr}}";
+  css.textContent = "#xsnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}#xsnow i{position:absolute;top:-20px;color:#fff;text-shadow:0 0 4px #6aa;font-style:normal;animation:xfall linear infinite}@keyframes xfall{to{transform:translateY(105vh) rotate(360deg)}}@media (max-width:640px){#nav{display:flex;flex-wrap:nowrap;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}#nav a{white-space:nowrap;padding:12px 14px}.btn{min-height:44px}input,select,textarea{font-size:16px}.grid{grid-template-columns:1fr}}";
   document.head.appendChild(css);
   go();
 })();
