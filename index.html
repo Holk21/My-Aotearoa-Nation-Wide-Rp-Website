@@ -459,6 +459,118 @@ footer{
   nav a{padding:7px 12px!important;font-size:12.5px!important}
 }
 
+
+/* ========== CUSTOM LOADING SEQUENCE ========== */
+#splash{background:#050807!important}
+#splash .sp-inner{width:min(360px,88vw)}
+#splash .sp-logo{
+  font:800 34px Rajdhani,sans-serif!important;
+  letter-spacing:5px!important;
+  margin-bottom:8px!important;
+  opacity:0;transform:translateY(12px);
+  transition:opacity .7s ease,transform .7s ease;
+}
+#splash.show-logo .sp-logo{opacity:1;transform:none}
+#splash .sp-tag{
+  font-size:13px;letter-spacing:3px;color:var(--mu);
+  margin-bottom:28px;opacity:0;transition:opacity .6s .2s;
+  text-transform:uppercase;
+}
+#splash.show-logo .sp-tag{opacity:1}
+#splash .sp-steps{
+  display:flex;flex-direction:column;gap:10px;
+  margin-bottom:24px;opacity:0;transition:opacity .5s .35s;
+}
+#splash.show-steps .sp-steps{opacity:1}
+#splash .sp-step{
+  display:flex;align-items:center;gap:12px;
+  font-size:13px;color:var(--mu);
+  transition:color .3s;
+}
+#splash .sp-step.on{color:var(--ac)}
+#splash .sp-step.done{color:var(--tx)}
+#splash .sp-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--line);flex:none;
+  transition:background .3s,box-shadow .3s;
+}
+#splash .sp-step.on .sp-dot{
+  background:var(--ac);
+  box-shadow:0 0 12px var(--ac);
+  animation:spPulse 1s ease-in-out infinite;
+}
+#splash .sp-step.done .sp-dot{background:var(--ac);box-shadow:none}
+@keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+#splash .sp-bar{margin-top:8px!important;opacity:0;transition:opacity .4s}
+#splash.show-bar .sp-bar{opacity:1}
+#splash .sp-ready{
+  margin-top:18px;font-size:12px;letter-spacing:2px;
+  color:var(--ac);opacity:0;transition:opacity .5s;
+  text-transform:uppercase;font-weight:700;
+}
+#splash.show-ready .sp-ready{opacity:1}
+#splash.off{transition:opacity .8s ease,visibility .8s,transform .8s ease!important}
+#splash.off{transform:scale(1.03)}
+
+/* Ticket + Application wizard styles */
+.wiz{max-width:640px;margin:0 auto}
+.wiz-progress{
+  display:flex;gap:6px;margin-bottom:22px;
+}
+.wiz-progress i{
+  flex:1;height:4px;border-radius:99px;
+  background:var(--line);transition:background .35s,box-shadow .35s;
+}
+.wiz-progress i.on{background:var(--ac);box-shadow:0 0 12px color-mix(in srgb,var(--ac) 50%,transparent)}
+.wiz-progress i.done{background:color-mix(in srgb,var(--ac) 55%,var(--line))}
+.wiz-step{display:none;animation:fin .4s ease}
+.wiz-step.on{display:block}
+.wiz-nav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.wiz label{display:block;font-size:13px;color:var(--mu);margin:0 0 4px;font-weight:500}
+.wiz .field{margin-bottom:14px}
+.wiz .hint{font-size:12px;color:var(--mu);margin-top:4px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.cat-btn{
+  background:var(--glass);border:1px solid var(--line);
+  border-radius:14px;padding:16px 12px;text-align:center;
+  cursor:pointer;transition:all .25s;color:var(--tx);
+  font:inherit;
+}
+.cat-btn:hover,.cat-btn.sel{
+  border-color:var(--ac);
+  background:color-mix(in srgb,var(--ac) 10%,var(--card));
+  box-shadow:0 0 24px color-mix(in srgb,var(--ac) 15%,transparent);
+}
+.cat-btn .ci{font-size:26px;display:block;margin-bottom:6px}
+.cat-btn .ct{font-weight:700;font-size:14px}
+.cat-btn .cd{font-size:11px;color:var(--mu);margin-top:3px}
+.app-card{
+  background:var(--glass)!important;
+  border:1px solid var(--line)!important;
+  border-radius:18px!important;
+  padding:22px!important;
+  transition:all .3s;
+  position:relative;overflow:hidden;
+}
+.app-card:hover{
+  border-color:color-mix(in srgb,var(--ac) 40%,var(--line))!important;
+  transform:translateY(-4px);
+  box-shadow:0 16px 40px color-mix(in srgb,#000 35%,transparent);
+}
+.app-card .ai{font-size:36px;margin-bottom:10px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--ac) 30%,transparent))}
+.app-card .astat{position:absolute;top:16px;right:16px}
+.success-box{
+  text-align:center;padding:32px 20px;
+  border-radius:18px;
+  background:color-mix(in srgb,var(--ac) 8%,var(--card));
+  border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);
+}
+.success-box .si{font-size:48px;margin-bottom:12px}
+.req{color:var(--wa)}
+.err-msg{color:#ff6b6b;font-size:13px;margin-top:6px;display:none}
+.err-msg.show{display:block}
+input.bad,textarea.bad,select.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 2px color-mix(in srgb,#ff6b6b 20%,transparent)}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -691,7 +803,24 @@ var RO=window.IntersectionObserver?new IntersectionObserver(function(es){es.forE
 function rv(){if(!RO)return;document.querySelectorAll("#app .card,#app details,#app h2,#app .mq,#app .hero").forEach(function(e,i){e.classList.add("rv");e.style.transitionDelay=(i%6)*70+"ms";RO.observe(e)})}
 var C2=chrome;
 chrome=function(h){C2(h);if(h=="home")cnts();var f=$("#fdl");if(f)f.href=CFG.discord;if(h!="panel")rv()};
-function epic(){document.body.insertAdjacentHTML("afterbegin",'<div id="splash"><div class="sp-inner"><div class="sp-logo">🌿 AOTEAROA NATION WIDE</div><div class="sp-bar"><i></i></div></div></div>');setTimeout(function(){var s=$("#splash");if(s)s.classList.add("off")},1500);document.body.insertAdjacentHTML("beforeend",'<div id="pg"></div><button id="up" aria-label="Back to top" onclick="scrollTo({top:0,behavior:\'smooth\'})">↑</button>');$("footer").innerHTML='<div style="font:700 18px Rajdhani,sans-serif;letter-spacing:2px;color:var(--tx)">🌿 AOTEAROA <b style="color:var(--ac)">NATION WIDE RP</b> 3.0</div><div style="margin:10px 0"><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="#apply">Apply</a><a href="#appeal">Ban Appeal</a><a href="#staff">Staff</a><a id="fdl" href="'+esc(CFG.discord)+'" target="_blank" rel="noopener">Discord</a></div>© 2026 Aotearoa Nation Wide RP 3.0 · Not affiliated with Rockstar Games, Take-Two or Cfx.re';
+function epic(){
+document.body.insertAdjacentHTML("afterbegin",'<div id="splash"><div class="sp-inner"><div class="sp-logo">🌿 AOTEAROA NATION WIDE</div><div class="sp-tag">New Zealand FiveM Roleplay</div><div class="sp-steps"><div class="sp-step" data-s="0"><span class="sp-dot"></span><span>Connecting systems</span></div><div class="sp-step" data-s="1"><span class="sp-dot"></span><span>Loading community data</span></div><div class="sp-step" data-s="2"><span class="sp-dot"></span><span>Preparing experience</span></div></div><div class="sp-bar"><i></i></div><div class="sp-ready">Welcome to Aotearoa</div></div></div>');
+(function(){
+  var s=$("#splash");if(!s)return;
+  setTimeout(function(){s.classList.add("show-logo")},80);
+  setTimeout(function(){s.classList.add("show-steps")},450);
+  var steps=s.querySelectorAll(".sp-step"),i=0;
+  function next(){
+    if(i>0)steps[i-1].classList.remove("on"),steps[i-1].classList.add("done");
+    if(i<steps.length){steps[i].classList.add("on");i++;setTimeout(next,520)}
+    else{
+      s.classList.add("show-bar","show-ready");
+      setTimeout(function(){s.classList.add("off")},1100);
+    }
+  }
+  setTimeout(next,700);
+})();
+document.body.insertAdjacentHTML("beforeend",'<div id="pg"></div><button id="up" aria-label="Back to top" onclick="scrollTo({top:0,behavior:\'smooth\'})">↑</button>');$("footer").innerHTML='<div style="font:700 18px Rajdhani,sans-serif;letter-spacing:2px;color:var(--tx)">🌿 AOTEAROA <b style="color:var(--ac)">NATION WIDE RP</b> 3.0</div><div style="margin:10px 0"><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="#apply">Apply</a><a href="#appeal">Ban Appeal</a><a href="#staff">Staff</a><a id="fdl" href="'+esc(CFG.discord)+'" target="_blank" rel="noopener">Discord</a></div>© 2026 Aotearoa Nation Wide RP 3.0 · Not affiliated with Rockstar Games, Take-Two or Cfx.re';
 document.addEventListener("mousemove",function(e){var c=e.target.closest&&e.target.closest(".card");if(c){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px");if(window.matchMedia("(pointer:fine)").matches&&!c.closest(".hero")){c.style.transform="perspective(900px) rotateX("+((.5-y)*8)+"deg) rotateY("+((x-.5)*10)+"deg) translateY(-4px)"}}});
 document.addEventListener("mouseout",function(e){var c=e.target.closest&&e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))c.style.transform=""},true);
 addEventListener("scroll",function(){var m=document.documentElement.scrollHeight-innerHeight;$("#pg").style.width=(m>0?scrollY/m*100:0)+"%";$("#up").classList.toggle("on",scrollY>500)},{passive:true})}
@@ -785,6 +914,275 @@ var C3=chrome;chrome=function(h){C3(h);var lv=liveState(),st=SITE.status||{},a=$
   }
   setTimeout(watch,400);
 })();
+
+
+/* ========== BETTER TICKET SYSTEM ========== */
+var TICKET_CATS=[
+  {id:"support",icon:"🛟",title:"General Support",desc:"Account, connection, questions"},
+  {id:"report",icon:"🚨",title:"Player Report",desc:"RDM, VDM, toxicity, rule breaks"},
+  {id:"appeal",icon:"⚖️",title:"Ban Appeal",desc:"Appeal a Discord or server ban"},
+  {id:"bug",icon:"🐛",title:"Bug Report",desc:"Glitches, map issues, exploits"},
+  {id:"items",icon:"📦",title:"Lost Items",desc:"Missing character items or vehicles"},
+  {id:"other",icon:"💬",title:"Other",desc:"Anything else"}
+];
+var TK={step:0,cat:null,data:{}};
+
+function tkReset(){TK={step:0,cat:null,data:{}};tkRender()}
+function tkRender(){
+  var el=$("#tf");if(!el)return;
+  var prog="";
+  for(var i=0;i<3;i++)prog+="<i class='"+(i<TK.step?"done":i==TK.step?"on":"")+"'></i>";
+  var html='<div class="wiz"><div class="wiz-progress">'+prog+'</div>';
+  if(TK.step===0){
+    html+='<div class="wiz-step on"><h3 style="margin:0 0 6px">What do you need help with?</h3><p style="color:var(--mu);margin:0 0 16px;font-size:14px">Choose a category so we can route your ticket correctly.</p><div class="cat-grid">';
+    TICKET_CATS.forEach(function(c){
+      html+='<button type="button" class="cat-btn'+(TK.cat===c.id?" sel":"")+'" onclick="TK.cat=\''+c.id+'\';tkRender()"><span class="ci">'+c.icon+'</span><span class="ct">'+c.title+'</span><span class="cd">'+c.desc+'</span></button>';
+    });
+    html+='</div><div class="wiz-nav"><button class="btn" onclick="if(TK.cat){TK.step=1;tkRender()}else{alert(\'Please select a category\')}">Continue →</button></div></div>';
+  } else if(TK.step===1){
+    var cat=TICKET_CATS.filter(function(c){return c.id===TK.cat})[0]||TICKET_CATS[0];
+    html+='<div class="wiz-step on"><h3 style="margin:0 0 4px">'+cat.icon+' '+cat.title+'</h3><p style="color:var(--mu);margin:0 0 16px;font-size:14px">Fill in the details below. Be clear — staff will use this.</p>';
+    html+='<div class="field"><label>Discord username <span class="req">*</span></label><input id="t1" placeholder="e.g. kiwi_rp#1234" value="'+esc(TK.data.user||"")+'"></div>';
+    if(TK.cat==="report"){
+      html+='<div class="field"><label>Player(s) involved <span class="req">*</span></label><input id="t_players" placeholder="Names / IDs" value="'+esc(TK.data.players||"")+'"></div>';
+      html+='<div class="field"><label>When did it happen?</label><input id="t_when" placeholder="Date & approximate time (NZ)" value="'+esc(TK.data.when||"")+'"></div>';
+    }
+    if(TK.cat==="appeal"){
+      html+='<div class="field"><label>Ban type</label><select id="t_bantype"><option'+(TK.data.bantype==="Discord ban"?" selected":"")+'>Discord ban</option><option'+(TK.data.bantype==="Server ban"?" selected":"")+'>Server ban</option><option'+(TK.data.bantype==="Both"?" selected":"")+'>Both</option></select></div>';
+      html+='<div class="field"><label>Approx. ban date</label><input id="t_bandate" placeholder="e.g. 12 Dec 2026" value="'+esc(TK.data.bandate||"")+'"></div>';
+    }
+    if(TK.cat==="items"){
+      html+='<div class="field"><label>Character name / Citizen ID</label><input id="t_char" placeholder="IC name or ID" value="'+esc(TK.data.char||"")+'"></div>';
+      html+='<div class="field"><label>What is missing?</label><input id="t_items" placeholder="Items, vehicles, money..." value="'+esc(TK.data.items||"")+'"></div>';
+    }
+    if(TK.cat==="bug"){
+      html+='<div class="field"><label>Where / what is broken?</label><input id="t_where" placeholder="Location, script, or feature" value="'+esc(TK.data.where||"")+'"></div>';
+    }
+    html+='<div class="field"><label>Describe the issue <span class="req">*</span></label><textarea id="t3" rows="4" placeholder="Include as much detail as possible...">'+esc(TK.data.desc||"")+'</textarea></div>';
+    html+='<div class="field"><label>Evidence links (optional)</label><input id="t_evidence" placeholder="Screenshot / clip URLs" value="'+esc(TK.data.evidence||"")+'"></div>';
+    html+='<div class="field"><label>Priority</label><select id="t_prio"><option value="normal"'+(TK.data.prio!=="high"&&TK.data.prio!=="urgent"?" selected":"")+'>Normal</option><option value="high"'+(TK.data.prio==="high"?" selected":"")+'>High</option><option value="urgent"'+(TK.data.prio==="urgent"?" selected":"")+'>Urgent</option></select><p class="hint">Only mark Urgent for active rule-breaks or bans that need immediate attention.</p></div>';
+    html+='<div class="wiz-nav"><button class="btn o" onclick="tkSave();TK.step=0;tkRender()">← Back</button><button class="btn" onclick="tkNext()">Review →</button></div></div>';
+  } else {
+    var cat=TICKET_CATS.filter(function(c){return c.id===TK.cat})[0]||TICKET_CATS[0];
+    var prioTag=TK.data.prio==="urgent"?"🔴 URGENT":TK.data.prio==="high"?"🟠 HIGH":"🟢 Normal";
+    html+='<div class="wiz-step on"><h3 style="margin:0 0 12px">Review your ticket</h3><div class="card" style="margin-bottom:16px"><p style="margin:0 0 8px"><b>'+cat.icon+' '+cat.title+'</b> · '+prioTag+'</p>';
+    html+='<p style="margin:4px 0;font-size:14px"><b>Discord:</b> '+esc(TK.data.user||"—")+'</p>';
+    if(TK.data.players)html+='<p style="margin:4px 0;font-size:14px"><b>Players:</b> '+esc(TK.data.players)+'</p>';
+    if(TK.data.char)html+='<p style="margin:4px 0;font-size:14px"><b>Character:</b> '+esc(TK.data.char)+'</p>';
+    if(TK.data.items)html+='<p style="margin:4px 0;font-size:14px"><b>Missing:</b> '+esc(TK.data.items)+'</p>';
+    html+='<p style="margin:8px 0 0;font-size:14px;color:var(--mu)">'+esc(TK.data.desc||"")+'</p>';
+    if(TK.data.evidence)html+='<p style="margin:8px 0 0;font-size:13px"><b>Evidence:</b> '+esc(TK.data.evidence)+'</p>';
+    html+='</div><p style="color:var(--mu);font-size:13px;margin:0 0 14px">This will copy a formatted message. Paste it into the correct Discord ticket channel.</p>';
+    html+='<div class="wiz-nav"><button class="btn o" onclick="TK.step=1;tkRender()">← Edit</button><button class="btn" onclick="tkSubmit()">📋 Copy Ticket Message</button></div><p id="tm" class="ok" style="margin-top:12px"></p></div>';
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+function tkSave(){
+  TK.data.user=($("#t1")&&$("#t1").value)||TK.data.user||"";
+  TK.data.desc=($("#t3")&&$("#t3").value)||TK.data.desc||"";
+  TK.data.evidence=($("#t_evidence")&&$("#t_evidence").value)||TK.data.evidence||"";
+  TK.data.prio=($("#t_prio")&&$("#t_prio").value)||TK.data.prio||"normal";
+  if($("#t_players"))TK.data.players=$("#t_players").value;
+  if($("#t_when"))TK.data.when=$("#t_when").value;
+  if($("#t_bantype"))TK.data.bantype=$("#t_bantype").value;
+  if($("#t_bandate"))TK.data.bandate=$("#t_bandate").value;
+  if($("#t_char"))TK.data.char=$("#t_char").value;
+  if($("#t_items"))TK.data.items=$("#t_items").value;
+  if($("#t_where"))TK.data.where=$("#t_where").value;
+}
+function tkNext(){
+  tkSave();
+  var ok=true;
+  if(!TK.data.user||!TK.data.user.trim()){ok=false;if($("#t1"))$("#t1").classList.add("bad")}
+  else if($("#t1"))$("#t1").classList.remove("bad");
+  if(!TK.data.desc||!TK.data.desc.trim()){ok=false;if($("#t3"))$("#t3").classList.add("bad")}
+  else if($("#t3"))$("#t3").classList.remove("bad");
+  if(TK.cat==="report"&&(!TK.data.players||!TK.data.players.trim())){ok=false;if($("#t_players"))$("#t_players").classList.add("bad")}
+  if(!ok){alert("Please fill in the required fields marked *");return}
+  TK.step=2;tkRender();
+}
+function tkSubmit(){
+  var cat=TICKET_CATS.filter(function(c){return c.id===TK.cat})[0]||TICKET_CATS[0];
+  var prio=TK.data.prio==="urgent"?"🔴 URGENT":TK.data.prio==="high"?"🟠 HIGH":"🟢 Normal";
+  var lines=["**Ticket** | "+cat.title+" | "+prio,"**User:** "+(TK.data.user||"—")];
+  if(TK.data.players)lines.push("**Players:** "+TK.data.players);
+  if(TK.data.when)lines.push("**When:** "+TK.data.when);
+  if(TK.data.bantype)lines.push("**Ban type:** "+TK.data.bantype);
+  if(TK.data.bandate)lines.push("**Ban date:** "+TK.data.bandate);
+  if(TK.data.char)lines.push("**Character:** "+TK.data.char);
+  if(TK.data.items)lines.push("**Missing:** "+TK.data.items);
+  if(TK.data.where)lines.push("**Where:** "+TK.data.where);
+  lines.push("","**Details:**",TK.data.desc||"—");
+  if(TK.data.evidence)lines.push("","**Evidence:** "+TK.data.evidence);
+  var txt=lines.join("\n");
+  var el=$("#tm");
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(txt).then(function(){
+      if(el)el.innerHTML='✅ Copied! Paste this into the correct Discord ticket channel.<br><button class="btn o" style="margin-top:10px;padding:8px 14px" onclick="tkReset()">Create another ticket</button>';
+    },function(){if(el)el.textContent="Copy failed — select and copy manually:\n"+txt});
+  } else if(el) el.textContent="Copy this:\n"+txt;
+}
+
+/* Override Help page ticket section */
+var _Vhelp=V.help;
+V.help=function(){
+  return '<h2>Help Centre</h2>'+FAQ.map(function(f){return '<details><summary>'+esc(f[0])+'</summary><p>'+f[1]+'</p></details>'}).join("")+
+  '<h2 style="margin-top:28px">Create a Ticket</h2><p style="color:var(--mu);margin:0 0 16px">Follow the steps below. Your message will be formatted for Discord so staff can help faster.</p><div class="card"><div id="tf"></div></div>';
+};
+var _goHelp=go;
+// after page render, init ticket wizard when on help
+(function(){
+  var orig=window.go;
+  window.go=function(){
+    orig.apply(this,arguments);
+    var h=(location.hash||"#home").slice(1);
+    if(h==="help"){TK={step:0,cat:null,data:{}};setTimeout(tkRender,30)}
+    if(h==="apply"){
+      // re-bind progress if wizard is showing
+      setTimeout(function(){
+        var aq=$("#aq");
+        if(aq)aq.focus();
+      },40);
+    }
+  };
+})();
+
+/* ========== BETTER APPLICATION SYSTEM ========== */
+var APPW={step:0,answers:[]};
+
+function appListEnhance(){/* visual only via CSS classes on next full render */}
+
+V.apply=function(){
+  if(CUR){
+    var a=APPS.filter(function(x){return x.id==CUR})[0];
+    if(a&&a.on){
+      APPW={step:0,answers:a.q.map(function(){return ""})};
+      return renderAppWizard(a);
+    }
+    CUR=null;
+  }
+  // Department list — premium cards + whitelist shortcut
+  var cards=APPS.map(function(a){
+    return '<div class="app-card">'
+      +'<span class="astat">'+(a.on?'<span class="tag">OPEN</span>':'<span class="tag w">CLOSED</span>')+'</span>'
+      +'<div class="ai">'+a.icon+'</div>'
+      +'<h3 style="margin:0 0 6px">'+esc(a.name)+'</h3>'
+      +'<p style="color:var(--mu);font-size:14px;margin:0 0 14px">'+esc(a.desc)+'</p>'
+      +(a.on?'<button class="btn" onclick="CUR=\''+esc(a.id)+'\';go()">Apply now →</button>':'<button class="btn o" disabled style="opacity:.5">Closed</button>')
+      +'</div>';
+  }).join("");
+  return '<h2>Applications</h2><p style="color:var(--mu);margin:0 0 8px">Apply for departments and roles. Staff review every application.</p>'
+    +'<div class="card" style="margin-bottom:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">'
+    +'<div><b>🌿 Whitelist / Community</b><p style="margin:4px 0 0;color:var(--mu);font-size:14px">New to the server? Start here first.</p></div>'
+    +'<button class="btn" onclick="CUR=\'whitelist\';go()">Start Whitelist App →</button></div>'
+    +'<div class="grid">'+cards+'</div>';
+};
+
+function renderAppWizard(a){
+  var total=a.q.length;
+  var step=Math.min(APPW.step,total); // step 0..total-1 questions, step==total = review
+  var prog="";
+  var stages=total+1;
+  for(var i=0;i<stages;i++)prog+="<i class='"+(i<step?"done":i===step?"on":"")+"'></i>";
+
+  if(step<total){
+    var q=a.q[step];
+    return '<a class="btn o" href="#apply" onclick="CUR=null;setTimeout(go,0)" style="margin-bottom:14px">← All applications</a>'
+      +'<div class="wiz"><div class="wiz-progress">'+prog+'</div>'
+      +'<div class="wiz-step on">'
+      +'<p style="color:var(--mu);font-size:13px;margin:0 0 4px">'+a.icon+' '+esc(a.name)+' · Question '+(step+1)+' of '+total+'</p>'
+      +'<h3 style="margin:0 0 14px">'+esc(q)+'</h3>'
+      +'<textarea id="aq" rows="4" placeholder="Type your answer...">'+esc(APPW.answers[step]||"")+'</textarea>'
+      +'<p class="err-msg" id="aqerr">Please write at least a short answer.</p>'
+      +'<div class="wiz-nav">'
+      +(step>0?'<button class="btn o" onclick="appPrev()">← Back</button>':'')
+      +'<button class="btn" onclick="appNext('+total+')">Continue →</button>'
+      +'</div></div></div>';
+  }
+  // Review
+  var review=a.q.map(function(q,i){
+    return '<div style="margin-bottom:12px"><b style="font-size:13px;color:var(--mu)">'+esc(q)+'</b><p style="margin:4px 0 0">'+esc(APPW.answers[i]||"—")+'</p></div>';
+  }).join("");
+  return '<a class="btn o" href="#apply" onclick="CUR=null;setTimeout(go,0)" style="margin-bottom:14px">← All applications</a>'
+    +'<div class="wiz"><div class="wiz-progress">'+prog+'</div>'
+    +'<div class="wiz-step on">'
+    +'<h3 style="margin:0 0 6px">Review & submit</h3>'
+    +'<p style="color:var(--mu);font-size:14px;margin:0 0 16px">Check your answers, then submit. Staff will review in Discord / panel.</p>'
+    +'<div class="card" style="margin-bottom:16px">'+review+'</div>'
+    +'<div class="wiz-nav">'
+    +'<button class="btn o" onclick="APPW.step='+(total-1)+';go()">← Edit last</button>'
+    +'<button class="btn" onclick="appSubmitFinal()">Submit Application</button>'
+    +'</div><p id="am" class="ok" style="margin-top:12px"></p></div></div>';
+}
+
+// Special whitelist flow
+var WL_Q=["Discord username","Age","Character name","Character backstory (3+ sentences)","What is RDM, VDM and metagaming? Explain in your own words.","Why do you want to join Aotearoa Nation Wide RP?"];
+
+// Intercept CUR=whitelist
+var _VapplyOrig=V.apply;
+V.apply=function(){
+  if(CUR==="whitelist"){
+    var fake={id:"whitelist",name:"Whitelist Application",icon:"🌿",on:true,q:WL_Q};
+    if(APPW.answers.length!==WL_Q.length)APPW={step:0,answers:WL_Q.map(function(){return ""})};
+    return renderAppWizard(fake);
+  }
+  return _VapplyOrig();
+};
+
+function appNext(total){
+  var el=$("#aq"),err=$("#aqerr");
+  if(!el)return;
+  var v=(el.value||"").trim();
+  if(v.length<2){
+    el.classList.add("bad");
+    if(err)err.classList.add("show");
+    return;
+  }
+  el.classList.remove("bad");
+  if(err)err.classList.remove("show");
+  APPW.answers[APPW.step]=v;
+  APPW.step++;
+  go();
+}
+function appPrev(){
+  var el=$("#aq");
+  if(el)APPW.answers[APPW.step]=el.value;
+  if(APPW.step>0)APPW.step--;
+  go();
+}
+function appSubmitFinal(){
+  var a;
+  if(CUR==="whitelist"){
+    a={name:"Whitelist Application",q:WL_Q};
+  } else {
+    a=APPS.filter(function(x){return x.id==CUR})[0];
+  }
+  if(!a)return;
+  var ans=a.q.map(function(q,i){return {q:q,a:APPW.answers[i]||""}});
+  var txt="**"+a.name+"**\n"+ans.map(function(x){return "**"+x.q+"**\n"+x.a}).join("\n\n");
+  var m=$("#am");
+  // Try DB submit for non-whitelist department apps
+  if(CUR!=="whitelist"&&DB){
+    var id="s"+Date.now()+Math.random().toString(36).slice(2,7);
+    var payload={id:id,app:a.name,at:Date.now(),answers:JSON.stringify(ans)};
+    DB.collection("submissions").doc(id).set(payload).then(function(){
+      if(m)m.innerHTML='<div class="success-box"><div class="si">✅</div><h3 style="margin:0 0 8px">Application submitted!</h3><p style="color:var(--mu);margin:0">Staff will review it soon. You can also copy the message below for Discord.</p><button class="btn o" style="margin-top:14px" onclick="navigator.clipboard&&navigator.clipboard.writeText('+JSON.stringify(txt)+')">📋 Copy for Discord</button></div>';
+    }).catch(function(){fallbackCopy(txt,m)});
+  } else {
+    fallbackCopy(txt,m);
+  }
+}
+function fallbackCopy(txt,m){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(txt).then(function(){
+      if(m)m.innerHTML='<div class="success-box"><div class="si">✅</div><h3 style="margin:0 0 8px">Application ready!</h3><p style="color:var(--mu);margin:0">Copied to clipboard. Paste it into the applications channel in Discord.</p><button class="btn o" style="margin-top:14px" onclick="CUR=null;go()">← Back to applications</button></div>';
+    },function(){if(m)m.textContent="Copy this:\n"+txt});
+  } else if(m) m.textContent="Copy this:\n"+txt;
+}
+
+// Keep old sub() working for any leftover refs
+function sub(){appSubmitFinal()}
 
 window.addEventListener("hashchange",go);go();loadDb();ldg();lds();lds2();initSkin();epic();ldl();
 </script>

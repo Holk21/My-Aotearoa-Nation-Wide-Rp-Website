@@ -1,0 +1,5 @@
+fx_version 'cerulean'
+game 'gta5'
+author 'Aotearoa Nation Wide RP'
+description 'Sends server status, player count and restarts to the website'
+server_script 'server.lua'
