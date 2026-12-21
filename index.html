@@ -857,6 +857,7 @@ input.bad,textarea.bad,select.bad{border-color:#ff6b6b!important;box-shadow:0 0 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
+<style>.av.sav{width:64px;height:64px;font-size:22px;position:relative;overflow:hidden}.av.sav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style>
 </head>
 <body>
 <canvas id="atm"></canvas>
@@ -912,6 +913,12 @@ var JOBS=[["👮","NZ Police","Keep Aotearoa safe"],["🚑","Ambulance / St John
 var PAGES=[["home","Home"],["rules","Rules"],["help","Help"],["members","Members"],["staff","Staff"],["jobs","Jobs"],["apply","Apply"],["panel","Staff Panel"]];
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sav(s){var v=(s[3]||"").trim(),u="";
+if(/^\d{17,20}$/.test(v))u=(window.SUPABASE_URL||"")+"/functions/v1/discord-avatar?id="+v;else if(/^https:\/\//i.test(v))u=v;
+else if(v)return '<div class="av sav">'+esc(v)+'</div>';
+return '<div class="av sav">'+esc(ini(s[1]))+(u?'<img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div>'}
+function upPic(el){var f=el.files[0],i=+$("#upw").value;if(!f)return;if(!AS){alert("Uploading needs a staff login.");return}
+shrink(f).then(function(b){return AS.upload(b)}).then(function(r){var l=STAFF.map(function(a){return a.slice()});l[i][3]=r.url;sset("staff",l.map(function(a){return a.join(" | ")}).join("\n"));alert("Picture saved")}).catch(function(e){alert("Upload failed: "+(e&&e.message||e))})}
 function ini(n){return n.split(" ").map(function(w){return w[0]}).join("").slice(0,2)}
 var V={
 home:function(){return '<div class="hero"><h1>Welcome to Aotearoa Nation Wide RP 3.0</h1><p>A serious New Zealand FiveM roleplay community. Build a story, join a crew, serve the city.</p><a class="btn" href="'+esc(CFG.connect)+'">▶ Join Server</a><a class="btn o" href="'+esc(CFG.discord)+'" target="_blank" rel="noopener">Discord</a><p style="margin:14px 0 0;font-size:13px">IP: <b>'+esc(CFG.ip)+'</b></p></div>'+
@@ -922,7 +929,7 @@ rules:function(){return '<h2>Server Rules</h2><p style="color:var(--mu)">By play
 help:function(){return '<h2>Help Centre</h2>'+FAQ.map(function(f){return '<details><summary>'+esc(f[0])+'</summary><p>'+f[1]+'</p></details>'}).join("")+
 '<h2 style="margin-top:26px">Need more help?</h2><div class="card"><div id="tf"><input id="t1" placeholder="Discord username"><select id="t2"><option>General Support</option><option>Player Report</option><option>Ban Appeal</option><option>Bug Report</option><option>Lost Items</option></select><textarea id="t3" rows="4" placeholder="Describe your issue"></textarea><button class="btn" onclick="tk()">Create Ticket Message</button><p id="tm" class="ok"></p></div></div>'},
 members:function(){return '<h2>Members</h2><input id="q" placeholder="Search members or jobs..." oninput="mem()"><div class="grid" id="ml"></div>'},
-staff:function(){return '<h2>Staff Team</h2><div class="grid">'+STAFF.map(function(s){return '<div class="card row"><div class="av">'+ini(s[1])+'</div><div><h3>'+esc(s[1])+'</h3><span class="tag'+(s[0].indexOf("Owner")>-1?' w':'')+'">'+esc(s[0])+'</span><p style="margin-top:4px">'+esc(s[2])+'</p></div></div>'}).join("")+'</div>'},
+staff:function(){return '<h2>Staff Team</h2><div class="grid">'+STAFF.map(function(s){return '<div class="card row">'+sav(s)+'<div><h3>'+esc(s[1])+'</h3><span class="tag'+(s[0].indexOf("Owner")>-1?' w':'')+'">'+esc(s[0])+'</span><p style="margin-top:4px">'+esc(s[2])+'</p></div></div>'}).join("")+'</div>'},
 jobs:function(){return '<h2>Jobs &amp; Departments</h2><div class="grid">'+JOBS.map(function(j){return '<div class="card"><h3>'+j[0]+' '+esc(j[1])+'</h3><p>'+esc(j[2])+'</p></div>'}).join("")+'</div>'},
 apply:function(){return '<h2>Whitelist Application</h2><div class="card"><input id="a1" placeholder="Discord username"><input id="a2" placeholder="Age"><input id="a3" placeholder="Character name"><textarea id="a4" rows="3" placeholder="Character backstory"></textarea><textarea id="a5" rows="3" placeholder="What is RDM, VDM and metagaming?"></textarea><button class="btn" onclick="ap()">Generate Application</button><p id="am" class="ok"></p></div>'}
 };
@@ -1793,8 +1800,9 @@ V.panel=function(){
   html+='</div></div>';
 
   html+='<div class="sp-section"><h3>Staff roster (public)</h3><div class="sp-card">';
-  html+='<p style="color:var(--mu);font-size:13px;margin:0 0 8px">One per line: Role | Name | Description</p>';
+  html+='<p style="color:var(--mu);font-size:13px;margin:0 0 8px">One per line: Role | Name | Description | Picture<br>Picture is optional: a Discord user ID (uses their Discord pic), an emoji, or an https image link.</p>';
   html+='<textarea rows="6" onchange="sset(\'staff\',this.value)">'+esc(STAFF.map(function(r){return r.join(" | ")}).join("\n"))+'</textarea>';
+  html+='<p style="margin:10px 0 4px">Or upload a picture for:</p><select id="upw">'+STAFF.map(function(r,i){return '<option value="'+i+'">'+esc(r[1]+" ("+r[0]+")")+'</option>'}).join("")+'</select><input type="file" accept="image/*" onchange="upPic(this)">';
   html+='</div></div>';
   html+='</div>';
 
