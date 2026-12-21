@@ -612,60 +612,92 @@ input.bad,textarea.bad,select.bad{border-color:#ff6b6b!important;box-shadow:0 0 
 }
 
 
-/* ========== MOVING SITE BANNER ========== */
+/* ========== EPIC MOVING SITE BANNER ========== */
 .site-banner{
   position:relative;
   overflow:hidden;
-  border-radius:14px;
-  margin-bottom:16px;
-  border:1px solid color-mix(in srgb,var(--wa) 45%,var(--line));
-  background:linear-gradient(90deg,
-    color-mix(in srgb,var(--wa) 12%,var(--card)),
-    color-mix(in srgb,var(--wa) 6%,var(--card)),
-    color-mix(in srgb,var(--wa) 12%,var(--card)));
-  box-shadow:0 0 24px color-mix(in srgb,var(--wa) 12%,transparent),
-             inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent);
+  border-radius:16px;
+  margin-bottom:18px;
+  border:1px solid color-mix(in srgb,var(--wa) 50%,transparent);
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb,var(--wa) 18%,#1a1208),
+      color-mix(in srgb,var(--wa) 8%,var(--card)) 40%,
+      color-mix(in srgb,var(--ac) 10%,var(--card)) 60%,
+      color-mix(in srgb,var(--wa) 18%,#1a1208));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb,#fff 5%,transparent) inset,
+    0 8px 32px color-mix(in srgb,#000 35%,transparent),
+    0 0 40px color-mix(in srgb,var(--wa) 18%,transparent);
 }
+/* animated edge glow */
 .site-banner::before{
   content:"";
   position:absolute;inset:0;
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--wa) 15%,transparent),transparent);
+  background:linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb,var(--wa) 25%,transparent) 50%,
+    transparent 100%);
   background-size:200% 100%;
-  animation:bannerShine 4s linear infinite;
+  animation:bannerShine 3.5s linear infinite;
   pointer-events:none;
+  z-index:1;
+}
+/* top highlight line */
+.site-banner::after{
+  content:"";
+  position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--wa),var(--ac),var(--wa),transparent);
+  opacity:.85;
+  animation:bannerEdge 4s ease-in-out infinite alternate;
+  z-index:2;
 }
 @keyframes bannerShine{to{background-position:-200% 0}}
+@keyframes bannerEdge{0%{opacity:.4;filter:brightness(.8)}100%{opacity:1;filter:brightness(1.3)}}
+.site-banner-inner{position:relative;z-index:3;padding:2px 0}
 .site-banner-track{
   display:flex;
   width:max-content;
-  animation:bannerScroll 22s linear infinite;
-  padding:12px 0;
+  animation:bannerScroll 18s linear infinite;
+  padding:13px 0;
 }
 .site-banner:hover .site-banner-track{animation-play-state:paused}
 .site-banner-item{
   display:flex;
   align-items:center;
-  gap:10px;
-  padding:0 48px;
+  gap:12px;
+  padding:0 40px;
   white-space:nowrap;
   font-weight:700;
   font-size:14px;
+  letter-spacing:.4px;
   color:var(--wa);
-  letter-spacing:.3px;
+  text-shadow:0 0 20px color-mix(in srgb,var(--wa) 40%,transparent);
 }
 .site-banner-item .bi{
-  font-size:16px;
+  font-size:17px;
   flex:none;
+  filter:drop-shadow(0 0 8px color-mix(in srgb,var(--wa) 50%,transparent));
+  animation:bannerIcon 2s ease-in-out infinite;
+}
+@keyframes bannerIcon{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.site-banner-sep{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--wa);
+  opacity:.5;
+  flex:none;
+  box-shadow:0 0 10px var(--wa);
 }
 @keyframes bannerScroll{
   0%{transform:translateX(0)}
   100%{transform:translateX(-50%)}
 }
 @media (prefers-reduced-motion:reduce){
-  .site-banner-track,.site-banner::before{animation:none!important}
+  .site-banner-track,.site-banner::before,.site-banner::after,.site-banner-item .bi{animation:none!important}
   .site-banner-track{transform:none;width:100%;justify-content:center;flex-wrap:wrap}
-  .site-banner-item{padding:0 16px;white-space:normal;text-align:center}
+  .site-banner-item{padding:8px 16px;white-space:normal;text-align:center}
 }
+
 
 
 /* ========== NEW FEATURES: Live players, Rules, Themes, Restart ========== */
@@ -888,7 +920,7 @@ function applySite(){var c=SITE.cfg||{},r;if(c.ip){CFG.ip=c.ip;CFG.connect="five
 function lds(){if(!window.claude)return;claude.use("db").then(function(d){if(!d)return;SD=d.doc("config/site");SD.onSnapshot(function(s){var x=s.exists&&s.data();if(x&&x.json){try{var j=JSON.parse(x.json);for(var k in j)SITE[k]=j[k]}catch(e){}}if(!SITE.news)SITE.news=[];applySite();rr()},function(){});NT=d.doc("notes/staff");NT.onSnapshot(function(s){var x=s.exists&&s.data();NOTE=(x&&x.text)||"";if(!NL){NL=1;rr()}},function(){})}).catch(function(){})}
 function sset(k,v){SITE[k]=v;if(!SD){alert("Saving needs the live database. Log in with a staff account first (top right).");return}SD.set({json:JSON.stringify(SITE)}).catch(function(e){alert("Could not save: "+(e&&e.message||e))});applySite();rr()}
 function rr(){var h=location.hash.slice(1)||"home";if(h=="gallery")gal();else if(h=="appeal")mine();else{var y=scrollY;go();scrollTo(0,y)}}
-function chrome(h){var a=$("#app"),bn=SITE.banner||{};if(!a)return;if(bn.on&&bn.text){var bt=esc(bn.text),item='<div class="site-banner-item"><span class="bi">⚠️</span><span>'+bt+'</span></div>';a.insertAdjacentHTML("afterbegin",'<div class="site-banner" role="status"><div class="site-banner-track">'+item+item+item+item+'</div></div>');}if(h=="home"&&SITE.news&&SITE.news.length)a.insertAdjacentHTML("beforeend",'<h2 style="margin-top:26px">📢 Latest News</h2>'+SITE.news.slice(0,5).map(function(n){return '<div class="card" style="margin-bottom:10px"><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p><small style="color:var(--mu)">'+new Date(n.at).toLocaleDateString()+'</small></div>'}).join(""))}
+function chrome(h){var a=$("#app"),bn=SITE.banner||{};if(!a)return;if(bn.on&&bn.text){var bt=esc(bn.text),item='<div class="site-banner-item"><span class="bi">⚡</span><span>'+bt+'</span></div><span class="site-banner-sep"></span>';a.insertAdjacentHTML("afterbegin",'<div class="site-banner" role="status"><div class="site-banner-inner"><div class="site-banner-track">'+item+item+item+item+item+item+'</div></div></div>');}if(h=="home"&&SITE.news&&SITE.news.length)a.insertAdjacentHTML("beforeend",'<h2 style="margin-top:26px">📢 Latest News</h2>'+SITE.news.slice(0,5).map(function(n){return '<div class="card" style="margin-bottom:10px"><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p><small style="color:var(--mu)">'+new Date(n.at).toLocaleDateString()+'</small></div>'}).join(""))}
 function dt(t,b){return '<details><summary>'+t+'</summary>'+b+'</details>'}
 function addNews(){var t=$("#nt").value.trim(),b=$("#nb").value.trim();if(!t)return;SITE.news.unshift({t:t,b:b,at:Date.now()});sset("news",SITE.news)}
 function delNews(i){SITE.news.splice(i,1);sset("news",SITE.news)}
@@ -913,7 +945,7 @@ function phase(i){return i.since<300?"now":i.left<=900?"soon":""}
 function rsw(){var i=rsi(),st=SITE.status||{},k=st.state||"online",c={online:"#2fd18b",restarting:"#f2b84b",maintenance:"#ff5555"}[k]||"#2fd18b",lbl={online:"Online",restarting:"Restarting",maintenance:"Maintenance"}[k]||"Online";return '<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><b><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+c+';margin-right:8px;box-shadow:0 0 8px '+c+'"></span>Server: '+lbl+'</b>'+(st.note?'<p>'+esc(st.note)+'</p>':'')+'</div><div><small style="color:var(--mu)">Next scheduled restart (NZ time)</small><div class="stat" id="rs" style="font-size:22px">'+(i?fmt(i.left):'Not set')+'</div></div></div></div>'}
 function chrome(h){var a=$("#app"),bn=SITE.banner||{},i=rsi(),st=SITE.status||{};if(!a)return;LP=i?phase(i):"";var m=st.state=="restarting"?"🔄 The server is restarting. Back shortly.":st.state=="maintenance"?"🛠 The server is in maintenance.":LP=="now"?"🔄 Scheduled restart in progress. Back in a few minutes.":LP=="soon"?'⏳ Server restart in <span id="rsbt">'+fmt(i.left)+'</span>':"";
 if(m)a.insertAdjacentHTML("afterbegin",'<div class="card" style="border-color:var(--wa);margin-bottom:14px"><b style="color:var(--wa)">'+m+(st.note&&st.state!="online"?' · '+esc(st.note):'')+'</b></div>');
-if(bn.on&&bn.text){var bt=esc(bn.text),item='<div class="site-banner-item"><span class="bi">⚠️</span><span>'+bt+'</span></div>';a.insertAdjacentHTML("afterbegin",'<div class="site-banner" role="status"><div class="site-banner-track">'+item+item+item+item+'</div></div>');}
+if(bn.on&&bn.text){var bt=esc(bn.text),item='<div class="site-banner-item"><span class="bi">⚡</span><span>'+bt+'</span></div><span class="site-banner-sep"></span>';a.insertAdjacentHTML("afterbegin",'<div class="site-banner" role="status"><div class="site-banner-inner"><div class="site-banner-track">'+item+item+item+item+item+item+'</div></div></div>');}
 if(h=="home"){var hr=a.querySelector(".hero");if(hr)hr.insertAdjacentHTML("afterend",rsw());if(SITE.news&&SITE.news.length)a.insertAdjacentHTML("beforeend",'<h2 style="margin-top:26px">📢 Latest News</h2>'+SITE.news.slice(0,5).map(function(n){return '<div class="card" style="margin-bottom:10px"><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p><small style="color:var(--mu)">'+new Date(n.at).toLocaleDateString()+'</small></div>'}).join(""))}}
 function srt(){sset("restart",{times:$("#rt").value})}
 function sst(s){sset("status",{state:s,note:$("#sn").value,at:Date.now()})}
