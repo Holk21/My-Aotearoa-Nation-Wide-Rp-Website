@@ -231,7 +231,7 @@ header{
 }
 .bar{max-width:1100px;padding:12px 20px}
 .logo{font-size:18px;letter-spacing:1.5px;display:flex;align-items:center;gap:8px}
-.logo::before{content:"🌿";font-size:22px;filter:drop-shadow(0 0 8px var(--glow))}
+/* logo image replaces emoji */
 .logo b{background:linear-gradient(90deg,var(--ac),#7dffc4);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* Nav pills */
@@ -571,14 +571,56 @@ footer{
 .err-msg.show{display:block}
 input.bad,textarea.bad,select.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 2px color-mix(in srgb,#ff6b6b 20%,transparent)}
 
+
+/* ========== LOGO INTEGRATION ========== */
+.site-logo{
+  width:42px;height:42px;
+  border-radius:50%;
+  object-fit:cover;
+  flex:none;
+  box-shadow:0 0 18px color-mix(in srgb,var(--ac) 35%,transparent),0 0 0 2px color-mix(in srgb,var(--ac) 25%,transparent);
+  transition:transform .3s,box-shadow .3s;
+}
+.site-logo:hover{transform:scale(1.08);box-shadow:0 0 28px color-mix(in srgb,var(--ac) 55%,transparent)}
+.logo{display:flex!important;align-items:center;gap:12px}
+.logo-text{display:flex;flex-direction:column;line-height:1.15}
+.logo-text .lt{font-weight:800;font-size:15px;letter-spacing:1px}
+.logo-text .ls{font-size:11px;color:var(--mu);font-weight:500;letter-spacing:1.5px;text-transform:uppercase}
+/* Splash logo */
+#splash .sp-logo-img{
+  width:min(180px,46vw);height:min(180px,46vw);
+  margin:0 auto 16px;
+  border-radius:50%;
+  object-fit:cover;
+  box-shadow:0 0 50px color-mix(in srgb,var(--ac) 40%,transparent),0 0 100px color-mix(in srgb,var(--wa) 20%,transparent);
+  opacity:0;transform:scale(.85);
+  transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1);
+}
+#splash.show-logo .sp-logo-img{opacity:1;transform:scale(1)}
+#splash .sp-logo{margin-bottom:4px!important;font-size:22px!important;letter-spacing:3px!important}
+#splash .sp-tag{margin-bottom:22px}
+/* Footer logo */
+.foot-logo{
+  width:56px;height:56px;border-radius:50%;
+  object-fit:cover;margin:0 auto 12px;display:block;
+  box-shadow:0 0 24px color-mix(in srgb,var(--ac) 30%,transparent);
+}
+@media (max-width:600px){
+  .site-logo{width:36px;height:36px}
+  .logo-text .lt{font-size:13px}
+  .logo-text .ls{font-size:10px}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 </head>
 <body>
 <canvas id="atm"></canvas>
 
 <header>
-<div class="bar"><div class="logo">🌿 AOTEAROA <b>NATION WIDE</b> RP 3.0</div></div>
+<div class="bar"><div class="logo"><img class="site-logo" src="logo.png" alt="Aotearoa Nation Wide" width="42" height="42"><div class="logo-text"><span class="lt">AOTEAROA <b>NATION WIDE</b></span><span class="ls">RP 3.0 · New Zealand</span></div></div></div>
 <nav id="nav"></nav>
 </header>
 <main id="app"></main>
@@ -804,7 +846,7 @@ function rv(){if(!RO)return;document.querySelectorAll("#app .card,#app details,#
 var C2=chrome;
 chrome=function(h){C2(h);if(h=="home")cnts();var f=$("#fdl");if(f)f.href=CFG.discord;if(h!="panel")rv()};
 function epic(){
-document.body.insertAdjacentHTML("afterbegin",'<div id="splash"><div class="sp-inner"><div class="sp-logo">🌿 AOTEAROA NATION WIDE</div><div class="sp-tag">New Zealand FiveM Roleplay</div><div class="sp-steps"><div class="sp-step" data-s="0"><span class="sp-dot"></span><span>Connecting systems</span></div><div class="sp-step" data-s="1"><span class="sp-dot"></span><span>Loading community data</span></div><div class="sp-step" data-s="2"><span class="sp-dot"></span><span>Preparing experience</span></div></div><div class="sp-bar"><i></i></div><div class="sp-ready">Welcome to Aotearoa</div></div></div>');
+document.body.insertAdjacentHTML("afterbegin",'<div id="splash"><div class="sp-inner"><img class="sp-logo-img" src="logo.png" alt="Aotearoa Nation Wide"><div class="sp-logo">AOTEAROA NATION WIDE</div><div class="sp-tag">New Zealand FiveM Roleplay</div><div class="sp-steps"><div class="sp-step" data-s="0"><span class="sp-dot"></span><span>Connecting systems</span></div><div class="sp-step" data-s="1"><span class="sp-dot"></span><span>Loading community data</span></div><div class="sp-step" data-s="2"><span class="sp-dot"></span><span>Preparing experience</span></div></div><div class="sp-bar"><i></i></div><div class="sp-ready">Welcome to Aotearoa</div></div></div>');
 (function(){
   var s=$("#splash");if(!s)return;
   setTimeout(function(){s.classList.add("show-logo")},80);
@@ -820,7 +862,7 @@ document.body.insertAdjacentHTML("afterbegin",'<div id="splash"><div class="sp-i
   }
   setTimeout(next,700);
 })();
-document.body.insertAdjacentHTML("beforeend",'<div id="pg"></div><button id="up" aria-label="Back to top" onclick="scrollTo({top:0,behavior:\'smooth\'})">↑</button>');$("footer").innerHTML='<div style="font:700 18px Rajdhani,sans-serif;letter-spacing:2px;color:var(--tx)">🌿 AOTEAROA <b style="color:var(--ac)">NATION WIDE RP</b> 3.0</div><div style="margin:10px 0"><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="#apply">Apply</a><a href="#appeal">Ban Appeal</a><a href="#staff">Staff</a><a id="fdl" href="'+esc(CFG.discord)+'" target="_blank" rel="noopener">Discord</a></div>© 2026 Aotearoa Nation Wide RP 3.0 · Not affiliated with Rockstar Games, Take-Two or Cfx.re';
+document.body.insertAdjacentHTML("beforeend",'<div id="pg"></div><button id="up" aria-label="Back to top" onclick="scrollTo({top:0,behavior:\'smooth\'})">↑</button>');$("footer").innerHTML='<img class="foot-logo" src="logo.png" alt="Aotearoa"><div style="font:700 18px Rajdhani,sans-serif;letter-spacing:2px;color:var(--tx)">AOTEAROA <b style="color:var(--ac)">NATION WIDE RP</b> 3.0</div><div style="margin:10px 0"><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="#apply">Apply</a><a href="#appeal">Ban Appeal</a><a href="#staff">Staff</a><a id="fdl" href="'+esc(CFG.discord)+'" target="_blank" rel="noopener">Discord</a></div>© 2026 Aotearoa Nation Wide RP 3.0 · Not affiliated with Rockstar Games, Take-Two or Cfx.re';
 document.addEventListener("mousemove",function(e){var c=e.target.closest&&e.target.closest(".card");if(c){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px");if(window.matchMedia("(pointer:fine)").matches&&!c.closest(".hero")){c.style.transform="perspective(900px) rotateX("+((.5-y)*8)+"deg) rotateY("+((x-.5)*10)+"deg) translateY(-4px)"}}});
 document.addEventListener("mouseout",function(e){var c=e.target.closest&&e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))c.style.transform=""},true);
 addEventListener("scroll",function(){var m=document.documentElement.scrollHeight-innerHeight;$("#pg").style.width=(m>0?scrollY/m*100:0)+"%";$("#up").classList.toggle("on",scrollY>500)},{passive:true})}
